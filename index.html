@@ -431,7 +431,7 @@
     .chapters-toolbar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       flex-wrap: wrap;
       gap: 0.75rem;
       margin-bottom: 1.6rem;
@@ -632,7 +632,7 @@
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.32);
     }
     .fig-canvas {
-      background: #ffffff;
+      background: #11121b;
       padding: 14px 18px;
       text-align: center;
       cursor: zoom-in;
@@ -760,7 +760,8 @@
       width: 112px;
       height: 88px;
       object-fit: contain;
-      background: #fff;
+      background: #11121b;
+      border: 1px solid var(--border);
       padding: 4px;
       border-radius: 6px;
       flex-shrink: 0;
@@ -815,35 +816,57 @@
       border-top: 1px dashed var(--border);
     }
 
-    /* BibTeX */
-    .bib-wrap {
-      position: relative;
+    /* BibTeX / Citation Box (aligned with .chapter-box) */
+    .citation-box {
+      background: var(--bg-card);
+      border: 1px solid rgba(88, 196, 221, 0.34);
+      border-radius: 14px;
+      box-shadow: 0 6px 28px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+    .citation-head {
+      padding: 1.25rem 1.65rem;
+      background: linear-gradient(180deg, #1b1c29 0%, #161722 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .citation-head h2 {
+      font-family: 'Google Sans', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin: 0;
+      line-height: 1.28;
+    }
+    .citation-body {
+      padding: 1.5rem 1.85rem;
     }
     .copy-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
       background: var(--bg-card2);
       border: 1px solid var(--border);
       color: var(--text);
       font-family: 'Google Sans', sans-serif;
-      font-size: 0.78rem;
-      padding: 0.3rem 0.75rem;
-      border-radius: 6px;
+      font-size: 0.85rem;
+      padding: 0.38rem 0.9rem;
+      border-radius: 8px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
     .copy-btn:hover { border-color: var(--teal); color: #fff; }
     #BibTeX pre {
-      background: #0d0d15;
-      color: #c8c8e0;
+      background: #10111a;
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 1.3rem 1.45rem;
+      padding: 1.35rem 1.5rem;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
-      line-height: 1.65;
+      font-size: 0.95rem;
+      line-height: 1.72;
       overflow-x: auto;
+      margin: 0;
     }
 
     /* Lightbox Modal */
@@ -863,7 +886,8 @@
     .lightbox img {
       max-width: 94vw;
       max-height: 90vh;
-      background: #fff;
+      background: #11121b;
+      border: 1px solid var(--border);
       padding: 14px;
       border-radius: 10px;
       box-shadow: 0 18px 60px rgba(0, 0, 0, 0.8);
@@ -967,25 +991,14 @@
           <a href="static/paper/S3_Spectral_Null_Space_Swap.pdf" target="_blank"
              class="button is-normal is-rounded is-dark">
             <span class="icon"><i class="fas fa-file-pdf"></i></span>
-            <span>Paper PDF</span>
+            <span>PDF</span>
           </a>
         </span>
         <span class="link-block">
-          <a href="#concise-video" class="button is-normal is-rounded is-dark is-accent">
-            <span class="icon"><i class="fas fa-film"></i></span>
-            <span>Concise Video (5:43)</span>
-          </a>
-        </span>
-        <span class="link-block">
-          <a href="#chapters" class="button is-normal is-rounded is-dark">
-            <span class="icon"><i class="fas fa-layer-group"></i></span>
-            <span>Chapters 1–4 Deep Dive</span>
-          </a>
-        </span>
-        <span class="link-block">
-          <a href="#BibTeX" class="button is-normal is-rounded is-dark">
-            <span class="icon"><i class="fas fa-quote-right"></i></span>
-            <span>Citation</span>
+          <a href="https://github.com/Ma-Hongbo/Spectral-Null-Space-Swap" target="_blank" rel="noopener"
+             class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fab fa-github"></i></span>
+            <span>Code</span>
           </a>
         </span>
       </div>
@@ -994,28 +1007,19 @@
 </section>
 
 <!-- =============== CENTERPIECE: 5-MIN CONCISE EXPLAINER VIDEO =============== -->
-<section class="section" id="concise-video" style="padding-top: 0.8rem; padding-bottom: 2.6rem;">
+<section class="section" id="concise-video" style="padding-top: 0.6rem; padding-bottom: 2.6rem;">
   <div class="container is-max-desktop">
-    <p style="text-align: center; font-size: 0.98rem; font-weight: 600; margin-bottom: 0.85rem; color: var(--text);">
-      🎬 5-Minute 3Blue1Brown-Style Visual Overview — Turn on sound for full English narration &amp; subtitles
-    </p>
-
     <div class="video-shell featured-video">
       <div class="video-topbar">
         <div class="video-topbar-left">
-          <span class="vid-badge">Concise Explainer · 05:43</span>
+          <span class="vid-badge">5min Overview</span>
           <span>S³: Method, Null-Space Geometry &amp; Local Minimum Theory</span>
-        </div>
-        <div class="video-topbar-right">
-          <span>1080p HD · English Audio + Subtitles</span>
-          <a href="static/subtitles/s3_concise.srt" download title="Download English SRT"><i class="fas fa-closed-captioning"></i> .srt</a>
         </div>
       </div>
 
       <div class="video-stage" data-video-slot="concise">
         <video id="vid-concise" controls playsinline preload="metadata" poster="static/imgs/posters/concise_poster.png">
           <source src="static/videos/s3_concise.mp4" type="video/mp4" />
-          <track kind="subtitles" srclang="en" label="English" src="static/subtitles/s3_concise.vtt" />
         </video>
       </div>
 
@@ -1091,11 +1095,8 @@
 <!-- =============== CHAPTERS 1 – 4 UNFOLDED DEEP-DIVE EXPOSITION =============== -->
 <section class="section" id="chapters">
   <div class="container is-max-desktop">
-    <div class="has-text-centered" style="margin-bottom: 1.8rem;">
-      <h2 class="title is-3" style="margin-bottom: 0.45rem;">Chapter-by-Chapter Deep Dive (Chapters 1 – 4)</h2>
-      <p style="color: var(--text-muted); max-width: 780px; margin: 0 auto; font-size: 0.96rem;">
-        Each chapter pairs mathematical derivations and original figures/tables from the paper with its dedicated full-length 3Blue1Brown-style explainer chapter (<code>c1</code>–<code>c4</code>, 26 minutes total). Click any figure to zoom full-screen.
-      </p>
+    <div class="has-text-centered" style="margin-bottom: 1.4rem;">
+      <h2 class="title is-3" style="margin-bottom: 0;">Chapter-by-Chapter Deep Dive (Chapters 1 – 4)</h2>
     </div>
 
     <div class="chapters-toolbar">
@@ -1104,12 +1105,6 @@
         <a class="chap-jump" href="#ch2"><span class="num">CH 02</span>S³ &amp; ρ=1 Null Space</a>
         <a class="chap-jump" href="#ch3"><span class="num">CH 03</span>Local Minimum Theory</a>
         <a class="chap-jump" href="#ch4"><span class="num">CH 04</span>Pareto &amp; Case Studies</a>
-      </div>
-      <div>
-        <button id="toggle-all-chapters" class="cat-btn" type="button">
-          <i class="fas fa-compress-alt"></i>
-          <span>Collapse All Chapters</span>
-        </button>
       </div>
     </div>
 
@@ -1124,7 +1119,6 @@
           </div>
         </div>
         <div class="chap-sum-right">
-          <span><i class="fas fa-video"></i> Video C1 · 06:02</span>
           <i class="fas fa-chevron-down chap-chevron"></i>
         </div>
       </summary>
@@ -1176,17 +1170,13 @@
           <div class="video-shell">
             <div class="video-topbar">
               <div class="video-topbar-left">
-                <span class="vid-badge">Chapter 1 Video · 06:02</span>
+                <span class="vid-badge">Chapter 1 · 06:02</span>
                 <span>Detailed Walkthrough: Verbosity Paradox &amp; Parameter-vs-Function Asymmetry</span>
-              </div>
-              <div class="video-topbar-right">
-                <a href="static/subtitles/c1_paradox_and_asymmetry.srt" download><i class="fas fa-closed-captioning"></i> .srt</a>
               </div>
             </div>
             <div class="video-stage" data-video-slot="c1">
               <video id="vid-c1" controls playsinline preload="metadata" poster="static/imgs/posters/c1_poster.png">
                 <source src="static/videos/c1_paradox_and_asymmetry.mp4" type="video/mp4" />
-                <track kind="subtitles" srclang="en" label="English" src="static/subtitles/c1_paradox_and_asymmetry.vtt" />
               </video>
             </div>
             <div class="ts-bar">
@@ -1214,7 +1204,6 @@
           </div>
         </div>
         <div class="chap-sum-right">
-          <span><i class="fas fa-video"></i> Video C2 · 06:57</span>
           <i class="fas fa-chevron-down chap-chevron"></i>
         </div>
       </summary>
@@ -1301,17 +1290,13 @@
           <div class="video-shell">
             <div class="video-topbar">
               <div class="video-topbar-left">
-                <span class="vid-badge">Chapter 2 Video · 06:57</span>
+                <span class="vid-badge">Chapter 2 · 06:57</span>
                 <span>Detailed Walkthrough: 2×2 Block Surgery, Corner Jump &amp; ρ = 1 Null-Space Probes</span>
-              </div>
-              <div class="video-topbar-right">
-                <a href="static/subtitles/c2_null_space_swap.srt" download><i class="fas fa-closed-captioning"></i> .srt</a>
               </div>
             </div>
             <div class="video-stage" data-video-slot="c2">
               <video id="vid-c2" controls playsinline preload="metadata" poster="static/imgs/posters/c2_poster.png">
                 <source src="static/videos/c2_null_space_swap.mp4" type="video/mp4" />
-                <track kind="subtitles" srclang="en" label="English" src="static/subtitles/c2_null_space_swap.vtt" />
               </video>
             </div>
             <div class="ts-bar">
@@ -1339,7 +1324,6 @@
           </div>
         </div>
         <div class="chap-sum-right">
-          <span><i class="fas fa-video"></i> Video C3 · 07:32</span>
           <i class="fas fa-chevron-down chap-chevron"></i>
         </div>
       </summary>
@@ -1430,17 +1414,13 @@
           <div class="video-shell">
             <div class="video-topbar">
               <div class="video-topbar-left">
-                <span class="vid-badge">Chapter 3 Video · 07:32</span>
+                <span class="vid-badge">Chapter 3 · 07:32</span>
                 <span>Detailed Walkthrough: Entropy Law, 3D Tilted Valley, Proofs &amp; Landscape Test</span>
-              </div>
-              <div class="video-topbar-right">
-                <a href="static/subtitles/c3_local_minimum_theory.srt" download><i class="fas fa-closed-captioning"></i> .srt</a>
               </div>
             </div>
             <div class="video-stage" data-video-slot="c3">
               <video id="vid-c3" controls playsinline preload="metadata" poster="static/imgs/posters/c3_poster.png">
                 <source src="static/videos/c3_local_minimum_theory.mp4" type="video/mp4" />
-                <track kind="subtitles" srclang="en" label="English" src="static/subtitles/c3_local_minimum_theory.vtt" />
               </video>
             </div>
             <div class="ts-bar">
@@ -1469,7 +1449,6 @@
           </div>
         </div>
         <div class="chap-sum-right">
-          <span><i class="fas fa-video"></i> Video C4 · 05:29</span>
           <i class="fas fa-chevron-down chap-chevron"></i>
         </div>
       </summary>
@@ -1673,17 +1652,13 @@
           <div class="video-shell">
             <div class="video-topbar">
               <div class="video-topbar-left">
-                <span class="vid-badge">Chapter 4 Video · 05:29</span>
+                <span class="vid-badge">Chapter 4 · 05:29</span>
                 <span>Detailed Walkthrough: Reasoning Traces, 28-Benchmark Pareto &amp; Synthesis</span>
-              </div>
-              <div class="video-topbar-right">
-                <a href="static/subtitles/c4_traces_and_synthesis.srt" download><i class="fas fa-closed-captioning"></i> .srt</a>
               </div>
             </div>
             <div class="video-stage" data-video-slot="c4">
               <video id="vid-c4" controls playsinline preload="metadata" poster="static/imgs/posters/c4_poster.png">
                 <source src="static/videos/c4_traces_and_synthesis.mp4" type="video/mp4" />
-                <track kind="subtitles" srclang="en" label="English" src="static/subtitles/c4_traces_and_synthesis.vtt" />
               </video>
             </div>
             <div class="ts-bar">
@@ -1704,23 +1679,23 @@
 </section>
 
 <!-- =============== BIBTEX =============== -->
-<section class="section hero is-light" id="BibTeX" style="padding-top: 2.5rem; padding-bottom: 2.8rem;">
+<section class="section hero is-light" id="BibTeX" style="padding-top: 2.6rem; padding-bottom: 3.0rem;">
   <div class="container is-max-desktop">
-    <div class="columns is-centered">
-      <div class="column is-11">
-        <h2 class="title is-4" style="margin-bottom: 0.85rem;">Citation</h2>
-        <div class="bib-wrap">
-          <button class="copy-btn" id="copy-bib-btn" type="button">
-            <i class="far fa-copy"></i> Copy BibTeX
-          </button>
-          <pre><code id="bib-code">@article{ma2026s3,
+    <div class="citation-box">
+      <div class="citation-head">
+        <h2>Citation</h2>
+        <button class="copy-btn" id="copy-bib-btn" type="button">
+          <i class="far fa-copy"></i> Copy BibTeX
+        </button>
+      </div>
+      <div class="citation-body">
+        <pre><code id="bib-code">@article{ma2026s3,
   title   = {{S$^3$}: Spectral Null-Space Swap Makes Reasoning Models Efficient},
   author  = {Ma, Hongbo and Cao, Sansheng and Fan, Jiajun and Yang, Bangji and Liu, Ge},
   journal = {arXiv preprint arXiv:2609.37976},
   year    = {2026},
   url     = {https://arxiv.org/abs/2609.37976}
 }</code></pre>
-        </div>
       </div>
     </div>
   </div>
@@ -1811,22 +1786,6 @@
       document.querySelector(`[data-panel-group="pareto"][data-panel="${target}"]`)?.classList.add('active');
     });
   });
-
-  // Expand / Collapse All Chapters button
-  const toggleAllBtn = document.getElementById('toggle-all-chapters');
-  const chapterBoxes = [...document.querySelectorAll('details.chapter-box')];
-  const syncToggleLabel = () => {
-    const anyOpen = chapterBoxes.some(d => d.open);
-    toggleAllBtn.innerHTML = anyOpen
-      ? '<i class="fas fa-compress-alt"></i><span>Collapse All Chapters</span>'
-      : '<i class="fas fa-expand-alt"></i><span>Expand All Chapters</span>';
-  };
-  toggleAllBtn?.addEventListener('click', () => {
-    const shouldOpen = !chapterBoxes.some(d => d.open);
-    chapterBoxes.forEach(d => { d.open = shouldOpen; });
-    syncToggleLabel();
-  });
-  chapterBoxes.forEach(d => d.addEventListener('toggle', syncToggleLabel));
 
   // Auto-open target chapter when clicking nav/jump links
   document.querySelectorAll('a[href^="#ch"]').forEach((a) => {
