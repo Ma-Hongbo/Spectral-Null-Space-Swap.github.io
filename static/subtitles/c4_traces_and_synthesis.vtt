@@ -1,0 +1,261 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.282
+In Chapter 3, we saw why Null achieves strictly
+
+2
+00:00:04.282 --> 00:00:08.656
+lower attention entropy than both Base and Full.
+
+3
+00:00:08.656 --> 00:00:13.029
+Now in Chapter 4, let's see sharper attention in
+
+4
+00:00:13.029 --> 00:00:15.853
+action across competition math,
+
+5
+00:00:15.853 --> 00:00:20.318
+vision & audio puzzles, hallucination benchmarks,
+
+6
+00:00:20.318 --> 00:00:24.782
+and tight token budgets — before uniting the full
+
+7
+00:00:24.782 --> 00:00:26.240
+geometric story.
+
+8
+00:00:27.300 --> 00:00:36.104
+Two math trace comparisons (Qwen3-4B): 1.
+
+9
+00:00:36.104 --> 00:00:43.405
+Next Sunday April 1st (Ans: 2018):
+
+10
+00:00:43.405 --> 00:00:52.853
+S³ states the shift rule once (5,804 tok ✓);
+
+11
+00:00:52.853 --> 00:01:03.161
+Thinking re-verifies 2,191 days & recaps (19,190
+
+12
+00:01:03.161 --> 00:01:06.167
+tok, −69.8%!).
+
+13
+00:01:06.167 --> 00:01:06.597
+2.
+
+14
+00:01:06.597 --> 00:01:15.401
+Sphere Volume d₁²+d₂²+d₃²=36 (Ans: 288π):
+
+15
+00:01:15.401 --> 00:01:25.923
+Thinking debates phrasing & outputs a set (16,803
+
+16
+00:01:25.923 --> 00:01:27.426
+tok ✗);
+
+17
+00:01:27.426 --> 00:01:34.083
+S³ outputs 288π in 4,772 tok ✓!
+
+18
+00:01:35.167 --> 00:01:40.875
+In vision & audio, diffuse attention makes
+
+19
+00:01:40.875 --> 00:01:46.992
+baselines second-guess clear perceptual cues!
+
+20
+00:01:46.992 --> 00:01:53.652
+• Clock at 4:30 (VL-4B): MI-0.8 writes 'between 4
+
+21
+00:01:53.652 --> 00:01:57.730
+and 5… wait, no, 5!' (5:30 ✗);
+
+22
+00:01:57.730 --> 00:02:02.216
+S³ reads once in 394 tok (4:30 ✓,
+
+23
+00:02:02.216 --> 00:02:05.070
+−95.1% vs Thinking!).
+
+24
+00:02:05.070 --> 00:02:09.148
+• Audio Donut Clip (Omni-30B):
+
+25
+00:02:09.148 --> 00:02:15.128
+Speaker 4 says 'Yeah, that was me.' Thinking
+
+26
+00:02:15.128 --> 00:02:19.070
+chases a cough (3,929 tok ✗);
+
+27
+00:02:19.070 --> 00:02:24.099
+S³ quotes the admission in 218 tok ✓!
+
+28
+00:02:25.167 --> 00:02:30.825
+Does diffuse attention also increase factual
+
+29
+00:02:30.825 --> 00:02:32.755
+hallucinations?
+
+30
+00:02:32.755 --> 00:02:38.671
+Tested on SimpleQA (N = 4,326, Qwen3-30B-A3B):
+
+31
+00:02:38.671 --> 00:02:44.330
+Hallucination rates mirror the exact entropy
+
+32
+00:02:44.330 --> 00:02:48.574
+ordering H_Null < H_Base < H_Sub!
+
+33
+00:02:48.574 --> 00:02:54.876
+• Null: 78.7% hallucination (lowest!) & 20.2% acc
+
+34
+00:02:54.876 --> 00:03:00.277
+(highest!)   • Base / Full: 80.4%   • Sub:
+
+35
+00:03:00.277 --> 00:03:04.393
+81.3% hallucination & 15.8% acc.
+
+36
+00:03:05.467 --> 00:03:10.937
+Under tight token budgets (Table 13),
+
+37
+00:03:10.937 --> 00:03:17.887
+verbose Thinking models get cut off mid-ramble!
+
+38
+00:03:17.887 --> 00:03:23.949
+At an 8K cap on AIME25: Qwen3-4B Thinking
+
+39
+00:03:23.949 --> 00:03:30.898
+collapses to 5.0% vs S³ at 19.2% (~4× higher!);
+
+40
+00:03:30.898 --> 00:03:35.926
+30B-A3B jumps from 15.0% to 41.7%!
+
+41
+00:03:35.926 --> 00:03:42.579
+At 16K & 24K caps, S³ beats Thinking on all 5
+
+42
+00:03:42.579 --> 00:03:49.233
+math benchmarks — and generalizes to LFM2.5 &
+
+43
+00:03:49.233 --> 00:03:51.007
+Ministral-3!
+
+44
+00:03:52.067 --> 00:03:56.241
+The protection ratio ρ ∈ [0.5,
+
+45
+00:03:56.241 --> 00:04:02.921
+1.0] acts as a smooth, post-hoc accuracy–latency
+
+46
+00:04:02.921 --> 00:04:06.400
+dial: • Larger ρ (→ 1.0):
+
+47
+00:04:06.400 --> 00:04:12.384
+strongest W₀ protection, shortest chains of
+
+48
+00:04:12.384 --> 00:04:13.497
+thought.
+
+49
+00:04:13.497 --> 00:04:20.038
+• Smaller ρ (0.6–0.5): wider spectral transfer,
+
+50
+00:04:20.038 --> 00:04:25.047
+reaching 79.2% on AIME25 (Qwen3-4B).
+
+51
+00:04:25.047 --> 00:04:31.309
+• Default ρ = 0.8: balanced Pareto sweet spot
+
+52
+00:04:31.309 --> 00:04:35.623
+across text, vision, and audio.
+
+53
+00:04:36.700 --> 00:04:40.521
+One Unified Geometric Story: 1.
+
+54
+00:04:40.521 --> 00:04:46.190
+Linear Algebra: SVD of W₀ reveals that >90% of
+
+55
+00:04:46.190 --> 00:04:52.106
+functional reasoning shifts live in the spectral
+
+56
+00:04:52.106 --> 00:04:53.462
+complement.
+
+57
+00:04:53.462 --> 00:04:53.709
+2.
+
+58
+00:04:53.709 --> 00:04:59.748
+Optimization: W₀ sits at an active-subspace local
+
+59
+00:04:59.748 --> 00:05:03.445
+minimum of attention entropy —
+
+60
+00:05:03.445 --> 00:05:07.882
+ΔW∥ climbs uphill (diffusing focus),
+
+61
+00:05:07.882 --> 00:05:12.689
+while ΔW⊥ slides downhill at 1st order!
+
+62
+00:05:12.689 --> 00:05:12.936
+3.
+
+63
+00:05:12.936 --> 00:05:18.975
+S³ Composition: Keep W₀ inside S_ρ and import W_t
+
+64
+00:05:18.975 --> 00:05:24.768
+outside it — sharper attention, +1.0% accuracy,
+
+65
+00:05:24.768 --> 00:05:29.451
+and 27.4% fewer tokens, training-free.

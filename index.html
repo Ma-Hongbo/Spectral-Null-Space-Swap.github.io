@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="description" content="S³: Spectral Null-Space Swap Makes Reasoning Models Efficient (arXiv:2609.37976) — Training-free spectral composition of Non-thinking and Thinking checkpoints." />
+  <meta property="og:title" content="S³: Spectral Null-Space Swap Makes Reasoning Models Efficient" />
+  <meta property="og:description" content="Training-free null-space composition cuts CoT tokens by 27.4% while improving accuracy by +1.0% across 28 math, vision-language, and audio benchmarks." />
+  <meta property="og:url" content="https://ma-hongbo.github.io/Spectral-Null-Space-Swap.github.io/" />
+  <meta property="og:image" content="https://ma-hongbo.github.io/Spectral-Null-Space-Swap.github.io/static/imgs/posters/concise_poster.png" />
+  <meta property="og:image:width" content="1920" />
+  <meta property="og:image:height" content="1080" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>S³: Spectral Null-Space Swap Makes Reasoning Models Efficient</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+
+  <style>
+    :root {
+      --brand: #58C4DD;
+      --brand-light: #86D8EC;
+      --teal: #4FD1C5;
+      --accent: #FFD166;
+      --coral: #FF6B6B;
+      --violet: #B388FF;
+      --ok: #6BCB77;
+      --bg: #0a0a0f;
+      --bg-alt: #111118;
+      --bg-card: #16161f;
+      --bg-card2: #1c1c28;
+      --border: #2a2a3a;
+      --text: #d8d8e8;
+      --text-muted: #9094b2;
+      --text-strong: #f2f3fc;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg) !important;
+    }
+    body {
+      background-color: var(--bg) !important;
+      color: var(--text) !important;
+      font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.68;
+    }
+
+    /* Sticky Top Navigation */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 10, 15, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 0.62rem 1.25rem;
+    }
+    .top-nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-brand {
+      font-family: 'Google Sans', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-strong) !important;
+      text-decoration: none !important;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .nav-brand .s3-pill {
+      background: linear-gradient(135deg, rgba(79,209,197,0.22), rgba(88,196,221,0.22));
+      border: 1px solid var(--teal);
+      color: var(--teal);
+      padding: 1px 8px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      font-family: 'Google Sans', sans-serif;
+      font-size: 0.82rem;
+      color: var(--text-muted) !important;
+      padding: 0.32rem 0.7rem;
+      border-radius: 999px;
+      transition: all 0.16s ease;
+      text-decoration: none !important;
+    }
+    .nav-links a:hover {
+      color: var(--text-strong) !important;
+      background: rgba(88, 196, 221, 0.12);
+    }
+
+    /* Base Overrides (ESI-Bench style) */
+    .hero { background-color: var(--bg) !important; }
+    .hero.is-light, .section.hero.is-light { background-color: var(--bg-alt) !important; }
+    .title, .subtitle { color: var(--text-strong) !important; font-family: 'Google Sans', 'Noto Sans', sans-serif; }
+    .content { color: var(--text) !important; }
+    p, li { color: var(--text); }
+    a { color: var(--brand) !important; }
+    a:hover { color: var(--brand-light) !important; text-decoration: underline; }
+    b, strong { color: var(--text-strong) !important; }
+    code {
+      background: rgba(88, 196, 221, 0.12);
+      color: var(--brand-light);
+      border: 1px solid rgba(88, 196, 221, 0.24);
+      border-radius: 4px;
+      padding: 0.1em 0.42em;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86em;
+    }
+    pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    section.section {
+      padding: 3.2rem 1.5rem;
+      background-color: var(--bg);
+    }
+
+    /* Hero Header */
+    .arxiv-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.28rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(88, 196, 221, 0.10);
+      border: 1px solid rgba(88, 196, 221, 0.32);
+      color: var(--brand);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      margin-bottom: 1rem;
+    }
+    .publication-title {
+      font-size: 2.75rem !important;
+      line-height: 1.18 !important;
+      margin-bottom: 0.55rem !important;
+      letter-spacing: -0.015em;
+    }
+    .publication-subtitle {
+      font-size: 1.75rem !important;
+      color: var(--accent) !important;
+      font-weight: 600 !important;
+      margin-bottom: 1.35rem !important;
+    }
+    .hero-divider {
+      width: 240px;
+      height: 2px;
+      margin: 0 auto 1.25rem;
+      background: linear-gradient(90deg, transparent, var(--brand), var(--teal), transparent);
+    }
+    .publication-authors {
+      margin-bottom: 0.75rem;
+      font-size: 1.05rem;
+    }
+    .publication-authors .author-block {
+      margin: 0 0.45rem;
+      color: var(--text-strong);
+      font-weight: 500;
+      display: inline-block;
+    }
+    .publication-authors sup {
+      color: var(--accent);
+      font-weight: 700;
+      margin-left: 1px;
+    }
+    .affil-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.7rem 1.35rem;
+      margin: 0.9rem auto 0.5rem;
+      max-width: 880px;
+    }
+    .affil-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.48rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background: rgba(22, 22, 31, 0.85);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.75rem 0.3rem 0.4rem;
+      border-radius: 999px;
+    }
+    .affil-item img {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: contain;
+    }
+    .affil-item sup {
+      color: var(--accent);
+      font-weight: 700;
+      margin-right: 1px;
+    }
+
+    .publication-links { margin-top: 1.2rem; }
+    .publication-links .link-block { margin: 4px; display: inline-block; }
+    .publication-links .button.is-dark {
+      background-color: #1a1b28;
+      border: 1px solid var(--border);
+      color: var(--text-strong) !important;
+      font-family: 'Google Sans', sans-serif;
+      font-weight: 500;
+      transition: all 0.18s ease;
+      text-decoration: none !important;
+    }
+    .publication-links .button.is-dark:hover {
+      background-color: var(--brand);
+      border-color: var(--brand);
+      color: #090b10 !important;
+      transform: translateY(-1px);
+    }
+    .publication-links .button.is-accent {
+      background: linear-gradient(135deg, rgba(79,209,197,0.20), rgba(88,196,221,0.20));
+      border: 1px solid var(--teal);
+      color: var(--teal) !important;
+    }
+    .publication-links .button.is-accent:hover {
+      background: var(--teal);
+      color: #081014 !important;
+    }
+
+    /* Video Theater Cards */
+    .video-shell {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 42px rgba(0, 0, 0, 0.55);
+    }
+    .video-shell.featured-video {
+      border-color: rgba(79, 209, 197, 0.45);
+      box-shadow: 0 14px 48px rgba(79, 209, 197, 0.10), 0 10px 34px rgba(0, 0, 0, 0.6);
+    }
+    .video-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 0.78rem 1.15rem;
+      background: var(--bg-card2);
+      border-bottom: 1px solid var(--border);
+    }
+    .video-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: 'Google Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-strong);
+    }
+    .vid-badge {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: rgba(79, 209, 197, 0.16);
+      color: var(--teal);
+      border: 1px solid rgba(79, 209, 197, 0.4);
+    }
+    .video-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .video-stage {
+      position: relative;
+      width: 100%;
+      background: #060609;
+      aspect-ratio: 16 / 9;
+    }
+    .video-stage video,
+    .video-stage iframe {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border: none;
+      background: #060609;
+    }
+    .ts-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.75rem 1.05rem;
+      background: #12131c;
+      border-top: 1px solid var(--border);
+    }
+    .ts-label {
+      font-family: 'Google Sans', sans-serif;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+      font-weight: 600;
+    }
+    .ts-pill {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.24rem 0.68rem;
+      font-size: 0.77rem;
+      font-family: 'Google Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ts-pill code {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      padding: 0;
+      margin-right: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+    }
+    .ts-pill:hover {
+      border-color: var(--teal);
+      background: rgba(79, 209, 197, 0.14);
+      color: #fff;
+    }
+
+    /* Stats & TL;DR Grid (ESI-Bench style) */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      max-width: 960px;
+      margin: 0 auto 2.2rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    .stat {
+      padding: 1.45rem 1rem;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .stat:last-child { border-right: none; }
+    .stat .v {
+      display: block;
+      font-family: 'Google Sans', sans-serif;
+      font-size: 2.15rem;
+      font-weight: 700;
+      color: var(--teal);
+      line-height: 1.12;
+    }
+    .stat .l {
+      display: block;
+      font-size: 0.77rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 0.38rem;
+    }
+
+    .tldr-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.2rem;
+      margin-top: 1.6rem;
+      text-align: left;
+    }
+    .tldr-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem 1.45rem;
+      box-shadow: 0 2px 16px rgba(0, 0, 0, 0.3);
+      border-top: 4px solid var(--brand);
+    }
+    .tldr-card.c-teal { border-top-color: var(--teal); }
+    .tldr-card.c-gold { border-top-color: var(--accent); }
+    .tldr-card .k {
+      font-family: 'Google Sans', sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.09em;
+      color: var(--brand);
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+    }
+    .tldr-card.c-teal .k { color: var(--teal); }
+    .tldr-card.c-gold .k { color: var(--accent); }
+    .tldr-card h4 {
+      font-family: 'Google Sans', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin-bottom: 0.55rem;
+      color: var(--text-strong);
+    }
+    .tldr-card p {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      line-height: 1.58;
+      margin: 0;
+    }
+
+    /* Chapter Cards (Unfolded Deep-Dive + Collapsible Header) */
+    .chapters-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.6rem;
+    }
+    .chap-jump-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .chap-jump {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.9rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text) !important;
+      font-family: 'Google Sans', sans-serif;
+      font-size: 0.84rem;
+      text-decoration: none !important;
+      transition: all 0.16s ease;
+    }
+    .chap-jump:hover {
+      border-color: var(--teal);
+      color: #fff !important;
+      background: rgba(79, 209, 197, 0.12);
+    }
+    .chap-jump .num {
+      color: var(--teal);
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+
+    details.chapter-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 2.4rem;
+      box-shadow: 0 6px 28px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+    details.chapter-box[open] {
+      border-color: rgba(88, 196, 221, 0.34);
+    }
+    details.chapter-box > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 1.35rem 1.65rem;
+      background: linear-gradient(180deg, #1b1c29 0%, #161722 100%);
+      border-bottom: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      user-select: none;
+    }
+    details.chapter-box > summary::-webkit-details-marker { display: none; }
+    details.chapter-box[open] > summary {
+      border-bottom-color: var(--border);
+    }
+    .chap-sum-left {
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+      flex-wrap: wrap;
+      text-align: left;
+    }
+    .chap-tag {
+      font-family: 'Google Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.78rem;
+      border-radius: 6px;
+      background: rgba(88, 196, 221, 0.15);
+      border: 1px solid var(--brand);
+      color: var(--brand);
+      white-space: nowrap;
+    }
+    .chap-tag.t-teal { background: rgba(79,209,197,0.15); border-color: var(--teal); color: var(--teal); }
+    .chap-tag.t-gold { background: rgba(255,209,102,0.15); border-color: var(--accent); color: var(--accent); }
+    .chap-tag.t-ok   { background: rgba(107,203,119,0.15); border-color: var(--ok); color: var(--ok); }
+
+    .chap-title-wrap h3 {
+      font-family: 'Google Sans', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin: 0;
+      line-height: 1.28;
+    }
+    .chap-title-wrap p {
+      margin: 0.2rem 0 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .chap-sum-right {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      white-space: nowrap;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-family: 'Google Sans', sans-serif;
+    }
+    .chap-chevron {
+      transition: transform 0.2s ease;
+      color: var(--brand);
+    }
+    details.chapter-box[open] .chap-chevron {
+      transform: rotate(180deg);
+    }
+
+    .chapter-body {
+      padding: 1.85rem 1.85rem 2.0rem;
+      text-align: left;
+    }
+    .chapter-body p {
+      font-size: 0.98rem;
+      line-height: 1.74;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+    .chapter-body h4.subsec {
+      font-family: 'Google Sans', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin: 1.5rem 0 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .chapter-body h4.subsec::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 1.05em;
+      border-radius: 2px;
+      background: var(--teal);
+    }
+
+    /* Math & Finding Callouts */
+    .math-card {
+      background: #10111a;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      padding: 1rem 1.35rem;
+      margin: 1.1rem 0 1.25rem;
+      overflow-x: auto;
+    }
+    .math-card.gold { border-left-color: var(--accent); }
+    .math-card.blue { border-left-color: var(--brand); }
+    .math-card .m-title {
+      font-family: 'Google Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 0.35rem;
+    }
+    .math-card.gold .m-title { color: var(--accent); }
+    .math-card.blue .m-title { color: var(--brand); }
+
+    .hl {
+      background: rgba(255, 209, 102, 0.15);
+      color: var(--accent);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .hl-teal {
+      background: rgba(79, 209, 197, 0.15);
+      color: var(--teal);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .hl-coral {
+      background: rgba(255, 107, 107, 0.15);
+      color: var(--coral);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* Paper Figure Cards */
+    .fig-card {
+      background: #11121b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 1.35rem 0 1.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.32);
+    }
+    .fig-canvas {
+      background: #ffffff;
+      padding: 14px 18px;
+      text-align: center;
+      cursor: zoom-in;
+      position: relative;
+    }
+    .fig-canvas.dark-canvas {
+      background: #0c0c10;
+      padding: 0;
+    }
+    .fig-canvas img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 4px;
+    }
+    .fig-cap {
+      padding: 0.9rem 1.2rem;
+      font-size: 0.89rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      border-top: 1px solid var(--border);
+      background: #141520;
+    }
+    .fig-cap b { color: var(--text-strong); }
+
+    .two-col-figs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.15rem;
+      margin: 1.2rem 0;
+    }
+
+    /* Tables (ESI-Bench style) */
+    .table-wrap {
+      background: #11121b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 1.15rem 0 1.35rem;
+    }
+    table.results {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      min-width: 620px;
+    }
+    table.results th, table.results td {
+      padding: 10px 13px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    table.results thead th {
+      background: var(--bg-card2);
+      font-family: 'Google Sans', sans-serif;
+      font-weight: 600;
+      color: var(--text-strong);
+      border-bottom: 2px solid var(--border);
+      font-size: 0.82rem;
+    }
+    table.results td.num, table.results th.num {
+      font-family: 'Google Sans', sans-serif;
+      text-align: right;
+    }
+    table.results tbody tr:hover { background: rgba(255,255,255,0.03); }
+    table.results tr.ours-row { background: rgba(79, 209, 197, 0.08); }
+    table.results .best { color: var(--teal); font-weight: 700; }
+    table.results .gain { color: var(--ok); font-weight: 600; }
+    table.results .drop { color: var(--coral); }
+
+    /* Category Tabs (ESI-Bench interactive tabs) */
+    .cat-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0 1rem;
+    }
+    .cat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.44rem 0.95rem;
+      background: #11121b;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-muted);
+      font-family: 'Google Sans', sans-serif;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .cat-btn:hover { border-color: var(--brand); color: var(--text-strong); }
+    .cat-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #081018;
+    }
+    .cat-panel { display: none; }
+    .cat-panel.active { display: block; }
+
+    /* Case Study Cards */
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.1rem;
+      margin: 1.1rem 0 1.4rem;
+    }
+    .case-card {
+      background: #11121b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .case-top {
+      display: flex;
+      gap: 0.9rem;
+      align-items: flex-start;
+    }
+    .case-top img {
+      width: 112px;
+      height: 88px;
+      object-fit: contain;
+      background: #fff;
+      padding: 4px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .case-meta h5 {
+      font-family: 'Google Sans', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin: 0 0 0.25rem;
+    }
+    .case-meta p {
+      font-size: 0.83rem !important;
+      color: var(--text-muted) !important;
+      line-height: 1.45 !important;
+      margin: 0 !important;
+    }
+    .trace-cmp {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      font-size: 0.8rem;
+    }
+    .trace-box {
+      padding: 0.65rem 0.75rem;
+      border-radius: 7px;
+      line-height: 1.45;
+    }
+    .trace-bad {
+      background: rgba(255, 107, 107, 0.08);
+      border: 1px solid rgba(255, 107, 107, 0.28);
+      color: #f2c6c6;
+    }
+    .trace-good {
+      background: rgba(79, 209, 197, 0.09);
+      border: 1px solid rgba(79, 209, 197, 0.34);
+      color: #d4f8f4;
+    }
+    .trace-hdr {
+      font-family: 'Google Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.76rem;
+      margin-bottom: 0.25rem;
+      display: block;
+    }
+    .trace-bad .trace-hdr { color: var(--coral); }
+    .trace-good .trace-hdr { color: var(--teal); }
+
+    .chap-video-divider {
+      margin: 1.8rem 0 1rem;
+      padding-top: 1.35rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* BibTeX */
+    .bib-wrap {
+      position: relative;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Google Sans', sans-serif;
+      font-size: 0.78rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .copy-btn:hover { border-color: var(--teal); color: #fff; }
+    #BibTeX pre {
+      background: #0d0d15;
+      color: #c8c8e0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.3rem 1.45rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(5, 6, 10, 0.92);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 90vh;
+      background: #fff;
+      padding: 14px;
+      border-radius: 10px;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .footer {
+      background-color: var(--bg-alt) !important;
+      padding: 2.2rem 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .footer p { color: var(--text-muted) !important; font-size: 0.9rem; }
+
+    @media (max-width: 960px) {
+      .publication-title { font-size: 2rem !important; }
+      .publication-subtitle { font-size: 1.3rem !important; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .stat:nth-child(2) { border-right: none; }
+      .stat:nth-child(1), .stat:nth-child(2) { border-bottom: 1px solid var(--border); }
+      .tldr-grid, .two-col-figs, .case-grid, .trace-cmp { grid-template-columns: 1fr; }
+      .chapter-body { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- =============== STICKY TOP NAV =============== -->
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <a href="#" class="nav-brand">
+      <span class="s3-pill">S³</span>
+      <span>Spectral Null-Space Swap</span>
+    </a>
+    <div class="nav-links">
+      <a href="#concise-video"><i class="fas fa-play-circle"></i>&nbsp;5-Min Overview</a>
+      <a href="#abstract">Abstract</a>
+      <a href="#ch1">Ch.1 Insight</a>
+      <a href="#ch2">Ch.2 Method</a>
+      <a href="#ch3">Ch.3 Mechanism</a>
+      <a href="#ch4">Ch.4 Benchmarks</a>
+      <a href="#BibTeX">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+<!-- =============== HERO / PUBLICATION HEADER =============== -->
+<section class="hero">
+  <div class="hero-body" style="padding-bottom: 1.6rem;">
+    <div class="container is-max-desktop has-text-centered">
+      <div class="arxiv-badge">
+        <i class="ai ai-arxiv"></i>
+        <span>arXiv:2609.37976</span>
+      </div>
+
+      <h1 class="title publication-title">
+        <span style="color: var(--teal);">S³:</span> Spectral Null-Space Swap
+      </h1>
+      <h2 class="subtitle publication-subtitle">
+        Makes Reasoning Models Efficient
+      </h2>
+      <div class="hero-divider"></div>
+
+      <div class="publication-authors">
+        <span class="author-block">Hongbo Ma<sup>1,2,*</sup></span>
+        <span class="author-block">Sansheng Cao<sup>3,4,*</sup></span>
+        <span class="author-block">Jiajun Fan<sup>1</sup></span>
+        <span class="author-block">Bangji Yang<sup>1</sup></span>
+        <span class="author-block">Ge Liu<sup>1</sup></span>
+      </div>
+      <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.4rem;">
+        <sup>*</sup>Equal contribution
+      </div>
+
+      <div class="affil-grid">
+        <div class="affil-item">
+          <img src="static/imgs/logos/badge_uiuc.png" alt="UIUC Emblem" />
+          <span><sup>1</sup>University of Illinois Urbana-Champaign</span>
+        </div>
+        <div class="affil-item">
+          <img src="static/imgs/logos/badge_tsinghua.png" alt="Tsinghua Emblem" />
+          <span><sup>2</sup>Tsinghua University</span>
+        </div>
+        <div class="affil-item">
+          <img src="static/imgs/logos/badge_dartmouth.png" alt="Dartmouth Emblem" />
+          <span><sup>3</sup>Dartmouth College</span>
+        </div>
+        <div class="affil-item">
+          <img src="static/imgs/logos/badge_pku.png" alt="Peking University Emblem" />
+          <span><sup>4</sup>Peking University</span>
+        </div>
+      </div>
+
+      <div class="publication-links">
+        <span class="link-block">
+          <a href="https://arxiv.org/abs/2609.37976" target="_blank" rel="noopener"
+             class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="ai ai-arxiv"></i></span>
+            <span>arXiv</span>
+          </a>
+        </span>
+        <span class="link-block">
+          <a href="static/paper/S3_Spectral_Null_Space_Swap.pdf" target="_blank"
+             class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fas fa-file-pdf"></i></span>
+            <span>Paper PDF</span>
+          </a>
+        </span>
+        <span class="link-block">
+          <a href="#concise-video" class="button is-normal is-rounded is-dark is-accent">
+            <span class="icon"><i class="fas fa-film"></i></span>
+            <span>Concise Video (5:43)</span>
+          </a>
+        </span>
+        <span class="link-block">
+          <a href="#chapters" class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fas fa-layer-group"></i></span>
+            <span>Chapters 1–4 Deep Dive</span>
+          </a>
+        </span>
+        <span class="link-block">
+          <a href="#BibTeX" class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fas fa-quote-right"></i></span>
+            <span>Citation</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============== CENTERPIECE: 5-MIN CONCISE EXPLAINER VIDEO =============== -->
+<section class="section" id="concise-video" style="padding-top: 0.8rem; padding-bottom: 2.6rem;">
+  <div class="container is-max-desktop">
+    <p style="text-align: center; font-size: 0.98rem; font-weight: 600; margin-bottom: 0.85rem; color: var(--text);">
+      🎬 5-Minute 3Blue1Brown-Style Visual Overview — Turn on sound for full English narration &amp; subtitles
+    </p>
+
+    <div class="video-shell featured-video">
+      <div class="video-topbar">
+        <div class="video-topbar-left">
+          <span class="vid-badge">Concise Explainer · 05:43</span>
+          <span>S³: Method, Null-Space Geometry &amp; Local Minimum Theory</span>
+        </div>
+        <div class="video-topbar-right">
+          <span>1080p HD · English Audio + Subtitles</span>
+          <a href="static/subtitles/s3_concise.srt" download title="Download English SRT"><i class="fas fa-closed-captioning"></i> .srt</a>
+        </div>
+      </div>
+
+      <div class="video-stage" data-video-slot="concise">
+        <video id="vid-concise" controls playsinline preload="metadata" poster="static/imgs/posters/concise_poster.png">
+          <source src="static/videos/s3_concise.mp4" type="video/mp4" />
+          <track kind="subtitles" srclang="en" label="English" src="static/subtitles/s3_concise.vtt" />
+        </video>
+      </div>
+
+      <div class="ts-bar">
+        <span class="ts-label"><i class="fas fa-compass"></i> Jump to:</span>
+        <button class="ts-pill" data-seek="vid-concise" data-time="0"><code>00:00</code>Cover</button>
+        <button class="ts-pill" data-seek="vid-concise" data-time="11.3"><code>00:11</code>1 · Spectral Asymmetry</button>
+        <button class="ts-pill" data-seek="vid-concise" data-time="55.1"><code>00:55</code>2 · 2×2 Block Swap (S³)</button>
+        <button class="ts-pill" data-seek="vid-concise" data-time="109.7"><code>01:50</code>3 · ρ=1 Exact Null Space</button>
+        <button class="ts-pill" data-seek="vid-concise" data-time="161.7"><code>02:42</code>4 · Entropy Law</button>
+        <button class="ts-pill" data-seek="vid-concise" data-time="205.1"><code>03:25</code>5 · Local Minimum Proof</button>
+        <button class="ts-pill" data-seek="vid-concise" data-time="257.2"><code>04:17</code>6 · Finite-Difference Test</button>
+        <button class="ts-pill" data-seek="vid-concise" data-time="305.7"><code>05:06</code>7 · 28-Benchmark Pareto</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============== STATS + ABSTRACT + TL;DR =============== -->
+<section class="section hero is-light" id="abstract">
+  <div class="container is-max-desktop">
+    <div class="stats-row">
+      <div class="stat">
+        <span class="v">−27.4%</span>
+        <span class="l">Mean Token Overhead</span>
+      </div>
+      <div class="stat">
+        <span class="v">+1.0%</span>
+        <span class="l">Mean Accuracy Gain</span>
+      </div>
+      <div class="stat">
+        <span class="v">28</span>
+        <span class="l">Text, VL &amp; Audio Benchmarks</span>
+      </div>
+      <div class="stat">
+        <span class="v">106.5s</span>
+        <span class="l">4B Merge on 1× H100 (0 Training)</span>
+      </div>
+    </div>
+
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-11">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p style="font-size: 1rem; line-height: 1.78;">
+            Large language models trained with chain-of-thought (CoT) post-training excel in complex reasoning, yet incur severe inference token overhead. By decomposing the post-training weight update $\Delta W = W_t - W_0$ in the singular coordinate system of the paired Non-thinking anchor $W_0$, we uncover a fundamental structural asymmetry: the component aligned with $W_0$'s dominant singular directions ($\Delta W_\parallel$) carries substantial Frobenius weight energy yet induces weak hidden-state changes, whereas the orthogonal complement ($\Delta W_\perp$ — including the exact null space on rectangular projections) drives nearly all functional reasoning shifts. Removing $\Delta W_\parallel$ dramatically improves token efficiency without sacrificing reasoning accuracy.
+            Motivated by this finding, we introduce <b>Spectral Null-Space Swap ($S^3$)</b>, a training-free operator $W_\rho = P_{\mathcal{S}_\rho}(W_0) + (I - P_{\mathcal{S}_\rho})(W_t)$ that keeps the Non-thinking anchor inside its leading singular subspace $\mathcal{S}_\rho$ and imports the Thinking model exclusively outside it. Evaluated across <b>2B–30B dense and Mixture-of-Experts (MoE)</b> architectures spanning <b>28 mathematical, vision–language, and audio reasoning benchmarks</b>, $S^3$ ($\rho=0.8$) establishes new empirical Pareto frontiers—cutting token consumption by <b>27.4%</b> on average while improving mean accuracy by <b>+1.0 percentage point</b> (e.g., <b>+8.3%</b> accuracy with <b>−33.0%</b> tokens on HMMT25). Finally, through late-layer Shannon attention entropy and a <b>Local Minimum Hypothesis</b> verified via central finite differences on Qwen3-4B, we prove why null-space transfer concentrates attention ($H_{\mathrm{Null}} &lt; H_{\mathrm{Base}} &lt; H_{\mathrm{Sub}}$) and eliminates redundant verification loops.
+          </p>
+        </div>
+
+        <div class="tldr-grid">
+          <div class="tldr-card">
+            <div class="k">01 · Spectral Asymmetry</div>
+            <h4>Weight Energy ≠ Functional Shift</h4>
+            <p>Inside Qwen3-4B's top-80% singular subspace $\mathcal{S}_{0.8}$, $\Delta W_\parallel$ holds <b>25.7%</b> of parameter energy yet drives only <b>9.3%</b> of forward-pass hidden-state shift—while the orthogonal complement drives <b>91.8%</b>.</p>
+          </div>
+          <div class="tldr-card c-teal">
+            <div class="k">02 · Training-Free Operator</div>
+            <h4>Regional 2×2 Block Swap</h4>
+            <p>Unlike global scalar interpolation $(1-\alpha)W_0+\alpha W_t$ which leaks $\alpha\Delta W_\parallel$ noise into the core, $S^3$ keeps the $k\times k$ singular core 100% from $W_0$ and imports the L-shaped complement 100% from $W_t$.</p>
+          </div>
+          <div class="tldr-card c-gold">
+            <div class="k">03 · Mechanistic Theory</div>
+            <h4>Tilted Parabolic Entropy Valley</h4>
+            <p>Pretraining settles $W_{Q,0}$ at an active-subspace entropy minimum ($G_\parallel=0, \phi_\parallel''(0)\ge 0$). Thus $\Delta W_\perp$ lowers entropy at 1st order while $\Delta W_\parallel$ raises it at 2nd order, yielding $H_{\mathrm{Null}} &lt; H_{\mathrm{Base}} &lt; H_{\mathrm{Sub}}$.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============== CHAPTERS 1 – 4 UNFOLDED DEEP-DIVE EXPOSITION =============== -->
+<section class="section" id="chapters">
+  <div class="container is-max-desktop">
+    <div class="has-text-centered" style="margin-bottom: 1.8rem;">
+      <h2 class="title is-3" style="margin-bottom: 0.45rem;">Chapter-by-Chapter Deep Dive (Chapters 1 – 4)</h2>
+      <p style="color: var(--text-muted); max-width: 780px; margin: 0 auto; font-size: 0.96rem;">
+        Each chapter pairs mathematical derivations and original figures/tables from the paper with its dedicated full-length 3Blue1Brown-style explainer chapter (<code>c1</code>–<code>c4</code>, 26 minutes total). Click any figure to zoom full-screen.
+      </p>
+    </div>
+
+    <div class="chapters-toolbar">
+      <div class="chap-jump-group">
+        <a class="chap-jump" href="#ch1"><span class="num">CH 01</span>Paradox &amp; Asymmetry</a>
+        <a class="chap-jump" href="#ch2"><span class="num">CH 02</span>S³ &amp; ρ=1 Null Space</a>
+        <a class="chap-jump" href="#ch3"><span class="num">CH 03</span>Local Minimum Theory</a>
+        <a class="chap-jump" href="#ch4"><span class="num">CH 04</span>Pareto &amp; Case Studies</a>
+      </div>
+      <div>
+        <button id="toggle-all-chapters" class="cat-btn" type="button">
+          <i class="fas fa-compress-alt"></i>
+          <span>Collapse All Chapters</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== CHAPTER 1 ==================== -->
+    <details class="chapter-box" id="ch1" open>
+      <summary>
+        <div class="chap-sum-left">
+          <span class="chap-tag">Chapter 1</span>
+          <div class="chap-title-wrap">
+            <h3>The Reasoning Verbosity Paradox &amp; Spectral Asymmetry</h3>
+            <p>Why parameter Frobenius norms mislead—and where functional reasoning shifts actually live in weight space</p>
+          </div>
+        </div>
+        <div class="chap-sum-right">
+          <span><i class="fas fa-video"></i> Video C1 · 06:02</span>
+          <i class="fas fa-chevron-down chap-chevron"></i>
+        </div>
+      </summary>
+
+      <div class="chapter-body">
+        <h4 class="subsec">1.1 The Post-Training Verbosity Bottleneck</h4>
+        <p>
+          Reinforcement learning in thinking mode unlocks dramatic accuracy gains on competition mathematics and multimodal tasks, but inflates chain-of-thought length threefold. On <b>AIME25</b>, moving from <code>Qwen3-4B-Instruct</code> ($W_0$) to <code>Qwen3-4B-Thinking</code> ($W_t$) lifts accuracy from <b>45.8% → 71.7%</b>, while average output length surges from <b>6,785 → 20,704 tokens</b> (<span class="hl-coral">3.05× token bloat</span>). Since both checkpoints descend from the exact same pretrained base model, the entire behavioral shift is encoded in the weight difference $\Delta W = W_t - W_0$.
+        </p>
+
+        <h4 class="subsec">1.2 Orthogonal Decomposition in Anchor Singular Coordinates</h4>
+        <p>
+          Let $W_0 = U\Sigma V^\top$ denote the compact singular value decomposition of a Non-thinking weight matrix, and define the two-sided orthogonal projector $P_{\mathcal{S}}(X) = U(U^\top X V)V^\top$ onto the active singular subspace $\mathcal{S}$ already occupied by $W_0$. Because $P_{\mathcal{S}}$ is an orthogonal projection under the Frobenius inner product $\langle A, B\rangle = \mathrm{tr}(A^\top B)$, $\Delta W$ splits cleanly into an <b>in-subspace perturbation</b> and its <b>orthogonal complement</b>:
+        </p>
+
+        <div class="math-card blue">
+          <div class="m-title">Parameter-Space vs. Nonlinear Function-Space Decomposition</div>
+          $$
+          \Delta W = \underbrace{P_{\mathcal{S}}(\Delta W)}_{\Delta W_{\parallel}\;\text{(aligned)}} + \underbrace{(I - P_{\mathcal{S}})(\Delta W)}_{\Delta W_{\perp}\;\text{(complement)}},
+          \qquad
+          \|\Delta W\|_F^2 = \|\Delta W_{\parallel}\|_F^2 + \|\Delta W_{\perp}\|_F^2
+          $$
+          $$
+          \Delta h_\ast^{(\ell)}(x) = h_{M_\ast}^{(\ell)}(x) - h_{W_0}^{(\ell)}(x), \qquad
+          \tilde{f}_\ast^{(\ell)} = \frac{\|\Delta h_\ast^{(\ell)}\|^2}{\|\Delta h_{\mathrm{full}}^{(\ell)}\|^2}, \quad
+          M_\ast \in \{W_0+\Delta W_\parallel,\; W_0+\Delta W_\perp,\; W_0+\Delta W\}
+          $$
+        </div>
+
+        <p>
+          Crucially, $\Delta h_\ast^{(\ell)}(x)$ is measured directly from full nonlinear forward passes across all $L=36$ transformer layers on shared AIME24/25 inputs rather than a linearized Jacobian approximation. Comparing parameter-space share $f_\ast^{(\ell)}$ against functional share $\tilde{f}_\ast^{(\ell)}$ reveals a stark structural mismatch:
+        </p>
+
+        <ul>
+          <li>At protected ratio $\rho = 0.8$ ($\mathcal{S}_{0.8}$), the aligned update $\Delta W_\parallel$ accounts for <b>25.7%</b> of total Frobenius parameter energy yet induces only <span class="hl-coral">9.3%</span> of the hidden-state functional shift—whereas the orthogonal complement drives <span class="hl-teal">91.8%</span> of functional change!</li>
+          <li>Even at full rank $\rho = 1.0$ ($\mathcal{S}_{1.0}$), $\Delta W_\parallel$ holds <b>37.8%</b> of parameter energy for just <b>25.7%</b> of functional shift, while $\Delta W_\perp$ carries <b>62.2%</b> of parameter energy and <b>56.4%</b> of functional impact across middle and late layers.</li>
+        </ul>
+
+        <div class="fig-card">
+          <div class="fig-canvas" data-zoom>
+            <img src="static/imgs/paper_figures/fig_norm_combined.png" alt="Figure 1: Parameter vs Function Space Norms" />
+          </div>
+          <div class="fig-cap">
+            <b>Figure 1 (Paper §1 &amp; §3.1).</b> Parallel ($\Delta W_\parallel$) vs. perpendicular ($\Delta W_\perp$) components of the thinking update on <code>Qwen3-4B</code> (AIME24/25). <b>(a)</b> Global average energy shares showing the sharp drop of in-subspace impact from parameter space to function space. <b>(b)</b> Per-layer Frobenius norms across all 36 layers. <b>(c)</b> Per-layer RMS hidden-state shifts $\|\Delta h_\ast^{(\ell)}\|$, demonstrating that $\Delta h_\perp^{(\ell)}$ closely tracks the full Thinking trajectory while $\Delta h_\parallel^{(\ell)}$ remains weak.
+          </div>
+        </div>
+
+        <div class="chap-video-divider">
+          <div class="video-shell">
+            <div class="video-topbar">
+              <div class="video-topbar-left">
+                <span class="vid-badge">Chapter 1 Video · 06:02</span>
+                <span>Detailed Walkthrough: Verbosity Paradox &amp; Parameter-vs-Function Asymmetry</span>
+              </div>
+              <div class="video-topbar-right">
+                <a href="static/subtitles/c1_paradox_and_asymmetry.srt" download><i class="fas fa-closed-captioning"></i> .srt</a>
+              </div>
+            </div>
+            <div class="video-stage" data-video-slot="c1">
+              <video id="vid-c1" controls playsinline preload="metadata" poster="static/imgs/posters/c1_poster.png">
+                <source src="static/videos/c1_paradox_and_asymmetry.mp4" type="video/mp4" />
+                <track kind="subtitles" srclang="en" label="English" src="static/subtitles/c1_paradox_and_asymmetry.vtt" />
+              </video>
+            </div>
+            <div class="ts-bar">
+              <span class="ts-label">Segments:</span>
+              <button class="ts-pill" data-seek="vid-c1" data-time="0"><code>00:00</code>Title</button>
+              <button class="ts-pill" data-seek="vid-c1" data-time="29.6"><code>00:30</code>AIME25 3× Token Cost</button>
+              <button class="ts-pill" data-seek="vid-c1" data-time="99.6"><code>01:40</code>Anchor SVD Geometry</button>
+              <button class="ts-pill" data-seek="vid-c1" data-time="140.7"><code>02:21</code>Orthogonal Split</button>
+              <button class="ts-pill" data-seek="vid-c1" data-time="181.7"><code>03:02</code>Forward-Pass Shift</button>
+              <button class="ts-pill" data-seek="vid-c1" data-time="246.7"><code>04:07</code>9.3% vs 91.8% Asymmetry</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ==================== CHAPTER 2 ==================== -->
+    <details class="chapter-box" id="ch2" open>
+      <summary>
+        <div class="chap-sum-left">
+          <span class="chap-tag t-teal">Chapter 2</span>
+          <div class="chap-title-wrap">
+            <h3>Spectral Null-Space Swap ($S^3$) &amp; The $\rho = 1$ Probe Family</h3>
+            <p>Regional $2\times 2$ singular block surgery, exact rectangular null-space transfer, and four-variant ablation</p>
+          </div>
+        </div>
+        <div class="chap-sum-right">
+          <span><i class="fas fa-video"></i> Video C2 · 06:57</span>
+          <i class="fas fa-chevron-down chap-chevron"></i>
+        </div>
+      </summary>
+
+      <div class="chapter-body">
+        <h4 class="subsec">2.1 The $S^3$ Operator &amp; $2\times 2$ Spectral Block Partition</h4>
+        <p>
+          To preserve the Non-thinking model's efficient backbone while importing genuine reasoning updates, let $U_k \in \mathbb{R}^{m\times k}$ and $V_k \in \mathbb{R}^{n\times k}$ collect the leading $k = \lceil \rho\min(m,n)\rceil$ singular vectors of $W_0$ for protection ratio $\rho \in (0, 1]$. Defining $P_{\mathcal{S}_\rho}(X) = U_k(U_k^\top X V_k)V_k^\top$, <b>Spectral Null-Space Swap ($S^3$)</b> composes $W_0$ and $W_t$ with zero training:
+        </p>
+
+        <div class="math-card">
+          <div class="m-title">Spectral Null-Space Swap ($S^3$) — Subspace Invariance &amp; Update Transfer Views</div>
+          $$
+          W_\rho \;=\; \underbrace{P_{\mathcal{S}_\rho}(W_0)}_{\text{100\% Non-thinking inside }\mathcal{S}_\rho} \;+\; \underbrace{(I - P_{\mathcal{S}_\rho})(W_t)}_{\text{100\% Thinking outside }\mathcal{S}_\rho} \;=\; W_0 + (I - P_{\mathcal{S}_\rho})(W_t - W_0)
+          $$
+          $$
+          P_{\mathcal{S}_\rho}(W_\rho) = P_{\mathcal{S}_\rho}(W_0), \qquad (I - P_{\mathcal{S}_\rho})(W_\rho) = (I - P_{\mathcal{S}_\rho})(W_t)
+          $$
+        </div>
+
+        <p>
+          In full singular coordinates $\widetilde{W} = U_{\mathrm{full}}^\top W V_{\mathrm{full}}$, any matrix partitions into a $2\times 2$ block grid. Whereas global linear interpolation $(1-\alpha)W_0 + \alpha W_t$ contaminates the top-left $k\times k$ core with $\alpha\Delta W_\parallel$ while attenuating the complement by $\alpha$, $S^3$ performs a clean <b>regional partition</b>: the entire top-left $k\times k$ block (including off-diagonal cross terms $u_i v_j^\top$ for $i,j \le k$) comes 100% from $W_0$, and the L-shaped complement comes 100% from $W_t$. Applied independently across attention (<code>Q, K, V, O</code>) and MLP (<code>gate, up, down</code>) matrices, building <code>Qwen3-4B-S³</code> takes just <b>106.5 seconds</b> on one H100 GPU.
+        </p>
+
+        <div class="fig-card">
+          <div class="fig-canvas" data-zoom>
+            <img src="static/imgs/paper_figures/main_fig.png" alt="Figure 2: Overview of Spectral Null-Space Swap and Probe Family" />
+          </div>
+          <div class="fig-cap">
+            <b>Figure 2 (Paper §3.2 &amp; §3.3).</b> Overview of <b>Spectral Null-Space Swap ($S^3$)</b> and the parameter-free $\rho = 1$ <b>Probe Family</b> (<i>Base</i>, <i>Sub</i>, <i>Null</i>, <i>Full</i>). At $\rho = 1$, $W_1 = W_0 + \Delta W_\perp$ coincides with the <i>Null</i> variant, isolating the exact null-space component without training, calibration data, or RL rollouts.
+          </div>
+        </div>
+
+        <h4 class="subsec">2.2 Exact Null-Space Transfer at $\rho = 1$ &amp; The Four-Model Probe Family</h4>
+        <p>
+          Setting $\rho = 1$ eliminates the sole hyperparameter ($k = \min(m,n)$). On rectangular attention and MLP projections ($m \neq n$), $I - P_{\mathcal{S}}$ projects strictly onto the <b>right null space</b> $\mathrm{null}(W_0)$ when $m &lt; n$ (or the <b>left null space</b> $\mathrm{null}(W_0^\top)$ when $m &gt; n$). Consequently, for every null-space input $v \in \mathrm{null}(W_0)$, $W_0 v = 0$ while $(W_0 + \Delta W_\perp)v = W_t v$—awakening the exact Thinking response with <b>zero interference</b> on $\mathrm{row}(W_0)$! Evaluating all four $\rho=1$ probes across five competition math benchmarks confirms that reasoning lives in $\Delta W_\perp$:
+        </p>
+
+        <div class="table-wrap">
+          <table class="results">
+            <thead>
+              <tr>
+                <th>Probe Variant ($\rho = 1$)</th>
+                <th>Formula</th>
+                <th class="num">AIME'24</th>
+                <th class="num">AIME'25</th>
+                <th class="num">AMC'23</th>
+                <th class="num">CMIMC'25</th>
+                <th class="num">HMMT'25</th>
+                <th class="num">Mean Acc (%) ↑</th>
+                <th class="num">Mean Tokens ↓</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Base</b> (Instruct)</td>
+                <td>$W_0$</td>
+                <td class="num">61.7</td><td class="num">50.4</td><td class="num">94.7</td><td class="num">30.6</td><td class="num">33.3</td>
+                <td class="num">54.1</td><td class="num">8,280</td>
+              </tr>
+              <tr>
+                <td><b style="color:var(--coral);">Sub</b> (In-Subspace Only)</td>
+                <td>$W_0 + \Delta W_\parallel$</td>
+                <td class="num">69.2</td><td class="num">56.2</td><td class="num">95.9</td><td class="num">36.2</td><td class="num">35.4</td>
+                <td class="num">58.6</td><td class="num">8,891</td>
+              </tr>
+              <tr class="ours-row">
+                <td><b style="color:var(--teal);">Null ($S^3$ at $\rho=1$)</b></td>
+                <td>$W_0 + \Delta W_\perp$</td>
+                <td class="num best">77.1</td><td class="num best">74.6</td><td class="num best">99.1</td><td class="num">51.2</td><td class="num">49.2</td>
+                <td class="num best">70.2</td><td class="num gain">15,071 (−25.6%)</td>
+              </tr>
+              <tr>
+                <td><b style="color:var(--violet);">Full</b> (Thinking)</td>
+                <td>$W_0 + \Delta W$</td>
+                <td class="num">75.4</td><td class="num">70.0</td><td class="num best">99.1</td><td class="num best">53.4</td><td class="num best">53.3</td>
+                <td class="num best">70.3</td><td class="num">20,269</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="chap-video-divider">
+          <div class="video-shell">
+            <div class="video-topbar">
+              <div class="video-topbar-left">
+                <span class="vid-badge">Chapter 2 Video · 06:57</span>
+                <span>Detailed Walkthrough: 2×2 Block Surgery, Corner Jump &amp; ρ = 1 Null-Space Probes</span>
+              </div>
+              <div class="video-topbar-right">
+                <a href="static/subtitles/c2_null_space_swap.srt" download><i class="fas fa-closed-captioning"></i> .srt</a>
+              </div>
+            </div>
+            <div class="video-stage" data-video-slot="c2">
+              <video id="vid-c2" controls playsinline preload="metadata" poster="static/imgs/posters/c2_poster.png">
+                <source src="static/videos/c2_null_space_swap.mp4" type="video/mp4" />
+                <track kind="subtitles" srclang="en" label="English" src="static/subtitles/c2_null_space_swap.vtt" />
+              </video>
+            </div>
+            <div class="ts-bar">
+              <span class="ts-label">Segments:</span>
+              <button class="ts-pill" data-seek="vid-c2" data-time="0"><code>00:00</code>Title</button>
+              <button class="ts-pill" data-seek="vid-c2" data-time="25.8"><code>00:26</code>Top-k Projector</button>
+              <button class="ts-pill" data-seek="vid-c2" data-time="66.6"><code>01:07</code>2×2 Singular Block Grid</button>
+              <button class="ts-pill" data-seek="vid-c2" data-time="161.3"><code>02:41</code>S³ vs Scalar Interpolation</button>
+              <button class="ts-pill" data-seek="vid-c2" data-time="218.5"><code>03:39</code>ρ=1 Exact Null Space</button>
+              <button class="ts-pill" data-seek="vid-c2" data-time="310.7"><code>05:11</code>Probe Family Benchmark</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ==================== CHAPTER 3 ==================== -->
+    <details class="chapter-box" id="ch3" open>
+      <summary>
+        <div class="chap-sum-left">
+          <span class="chap-tag t-gold">Chapter 3</span>
+          <div class="chap-title-wrap">
+            <h3>Mechanistic Interpretability &amp; The Local Minimum Hypothesis</h3>
+            <p>Universal late-layer attention entropy ordering, tilted parabolic valley geometry, Taylor proofs &amp; Qwen3-4B finite differences</p>
+          </div>
+        </div>
+        <div class="chap-sum-right">
+          <span><i class="fas fa-video"></i> Video C3 · 07:32</span>
+          <i class="fas fa-chevron-down chap-chevron"></i>
+        </div>
+      </summary>
+
+      <div class="chapter-body">
+        <h4 class="subsec">3.1 Universal Empirical Law of Late-Layer Attention Entropy</h4>
+        <p>
+          Why does discarding $\Delta W_\parallel$ shorten chains of thought by over 25% without losing accuracy? Measuring token-level Shannon attention entropy $H_t = -\sum_{j\le t} p_t(j)\log p_t(j)$ in the final reasoning layers (Layers 32–35 of Qwen3-4B) reveals an invariant strict ordering across <b>all seven math benchmarks</b> (<code>0.861 &lt; 0.873 &lt; 0.878 [Full] &lt; 0.886</code> nats), <b>100% of individual AIME problems</b>, and even under <b>teacher-forcing on identical CoT token prefixes</b> (<code>1.292 &lt; 1.319 &lt; 1.328 &lt; 1.345</code> nats):
+        </p>
+
+        <div class="math-card gold">
+          <div class="m-title">Universal Empirical &amp; Theoretical Entropy Ordering</div>
+          $$
+          H_{\mathrm{Null}} \;<\; H_{\mathrm{Base}} \;<\; H_{\mathrm{Sub}}
+          $$
+        </div>
+
+        <p>
+          Lower entropy indicates sharper attention onto relevant premises and lower extraneous cognitive load, whereas $\Delta W_\parallel$ scatters attention across distractors—mirroring factual hallucination rates on <b>SimpleQA ($N=4,326$)</b>, where <i>Null</i> achieves the highest accuracy (<b>20.2%</b>) and lowest hallucination rate (<span class="hl-teal">78.7%</span> vs. 80.4% for <i>Base/Full</i> and <span class="hl-coral">81.3%</span> for <i>Sub</i>).
+        </p>
+
+        <div class="fig-card">
+          <div class="fig-canvas" data-zoom>
+            <img src="static/imgs/paper_figures/fig5_combined.png" alt="Figure 3: Attention Entropy Analysis" />
+          </div>
+          <div class="fig-cap">
+            <b>Figure 3 (Paper §5.1).</b> Attention entropy across the four probe variants at Layers 32–35. <b>(a)</b> Mean entropy across benchmarks: <i>Null</i> is consistently lowest and <i>Sub</i> highest. <b>(b)</b> Top-8 sorted attention weights confirm stronger top-rank concentration in <i>Null</i>. <b>(c)</b> Per-problem AIME scatter at Layer 35: every problem satisfies $H_{\mathrm{Null}} &lt; H_{\mathrm{Base}} &lt; H_{\mathrm{Sub}}$.
+          </div>
+        </div>
+
+        <h4 class="subsec">3.2 Pretraining Saturation &amp; The Local Minimum Hypothesis</h4>
+        <p>
+          Evaluating intermediate pretraining checkpoints of <code>Pythia-1.4B</code> on fixed CoT inputs shows that attention entropy drops steeply within the <b>first ~2% of pretraining steps</b> and then plateaus to near-stationarity. Consequently, gradient descent has already optimized the active row space $V = \mathrm{row}(W_{Q,0})$, while leaving the orthogonal null space $V^\perp$ unconstrained—creating a <b>tilted parabolic valley</b>:
+        </p>
+
+        <div class="math-card gold">
+          <div class="m-title">Assumption 1, Propositions 1–2 &amp; Corollary 1 (Paper §5.2 &amp; Appendix A.5)</div>
+          <p style="margin-bottom:0.5rem; font-size:0.92rem;">
+            <b>Assumption 1 (Local Optimality in Active Subspace $V = \mathrm{row}(W_{Q,0})$):</b>
+            $\nabla_V H(W_{Q,0}) = G_\parallel = 0$ and directional curvature $\phi_\parallel''(0) = \left.\frac{d^2}{dt^2}H(W_{Q,0}+t\Delta W_\parallel)\right|_{t=0} \ge 0$.
+          </p>
+          <p style="margin-bottom:0.5rem; font-size:0.92rem;">
+            <b>Proposition 1 (First-Order Null-Space Descent):</b> Since Frobenius cross-terms vanish and $G_\parallel = 0$,
+            $$H(W_{Q,0} + \Delta W) - H(W_{Q,0}) = \langle \Delta W_\perp,\, G_\perp \rangle + O(\|\Delta W\|_F^2).$$
+            Because RL post-training aligns $\Delta W_\perp$ downhill against the entropy gradient ($\langle \Delta W_\perp, G_\perp\rangle &lt; 0$ across all 7 datasets), <i>Null</i> strictly decreases entropy at first order!
+          </p>
+          <p style="margin-bottom:0; font-size:0.92rem;">
+            <b>Proposition 2 (Second-Order Subspace Penalty):</b> Along $V$, vanishing slope leaves positive curvature ($\|\Delta W\|_F / \|W_{Q,0}\|_F \approx 8\%$):
+            $$H(W_{Q,0} + \Delta W_\parallel) - H(W_{Q,0}) = \tfrac{1}{2}\phi_\parallel''(0) + O(\|\Delta W_\parallel\|_F^3) \ge 0,$$
+            forcing <i>Sub</i> uphill and proving <b>Corollary 1</b>: $H_{\mathrm{Null}} \le H_{\mathrm{Base}} \le H_{\mathrm{Sub}}$.
+          </p>
+        </div>
+
+        <h4 class="subsec">3.3 Direct Central Finite-Difference Verification on Qwen3-4B</h4>
+        <p>
+          Probing $H(W_0 + \varepsilon v)$ across $\varepsilon \in [-1, -0.5, 0, 0.5, 1]$ on Qwen3-4B directly confirms the predicted valley geometry: along $v = \Delta W_\parallel$, central finite differences measure virtually zero slope ($a = +0.0034 \approx 0$), positive curvature ($c = +0.0376 &gt; 0$), and parabola vertex $\varepsilon^\ast = -a/c = \mathbf{-0.09 \approx 0}$ right at $W_0$; along $v = \Delta W_\perp$, the landscape plunges steeply downward with slope $a = \mathbf{-0.0314}$ (~10× larger magnitude) and $\varepsilon^\ast = \mathbf{+1.52 &gt; 1}$ outside the local basin.
+        </p>
+
+        <div class="fig-card">
+          <div class="fig-canvas" data-zoom>
+            <img src="static/imgs/paper_figures/fig4_local_optimality.png" alt="Figure 4: Local Optimality of Attention Entropy and Finite-Difference Verification" />
+          </div>
+          <div class="fig-cap">
+            <b>Figure 4 (Paper §5.2).</b> Local optimality of attention entropy along the two spectral components of $\Delta W$. <b>(a)</b> Geometric contour view: $W_0$ sits at a local minimum along $\Delta W_\parallel$ while $\Delta W_\perp$ points downhill. <b>(b)</b> Direct finite-difference measurement on <code>Qwen3-4B</code> across $\varepsilon \in [-1, 1]$, revealing a U-shaped upward parabola along $\Delta W_\parallel$ ($\varepsilon^\ast = -0.09$) and steep monotonic descent along $\Delta W_\perp$.
+          </div>
+        </div>
+
+        <div class="two-col-figs">
+          <div class="fig-card" style="margin:0;">
+            <div class="fig-canvas" data-zoom>
+              <img src="static/imgs/paper_figures/figA4_saturation.png" alt="Pythia-1.4B Pretraining Entropy Saturation" />
+            </div>
+            <div class="fig-cap">
+              <b>Figure A.2 (Appendix §A.4).</b> Attention entropy across <code>Pythia-1.4B</code> pretraining checkpoints drops in the first ~2% of steps and converges to stationarity.
+            </div>
+          </div>
+          <div class="fig-card" style="margin:0;">
+            <div class="fig-canvas" data-zoom>
+              <img src="static/imgs/paper_figures/fig_cos_ip_bar.png" alt="Negative Inner Product Between Null-Space Update and Entropy Gradient" />
+            </div>
+            <div class="fig-cap">
+              <b>Figure A.3 (Appendix §A.5).</b> Inner product $\langle \Delta W_\perp, G_\perp\rangle &lt; 0$ and obtuse angle (&gt;90°) across all 7 math reasoning benchmarks.
+            </div>
+          </div>
+        </div>
+
+        <div class="chap-video-divider">
+          <div class="video-shell">
+            <div class="video-topbar">
+              <div class="video-topbar-left">
+                <span class="vid-badge">Chapter 3 Video · 07:32</span>
+                <span>Detailed Walkthrough: Entropy Law, 3D Tilted Valley, Proofs &amp; Landscape Test</span>
+              </div>
+              <div class="video-topbar-right">
+                <a href="static/subtitles/c3_local_minimum_theory.srt" download><i class="fas fa-closed-captioning"></i> .srt</a>
+              </div>
+            </div>
+            <div class="video-stage" data-video-slot="c3">
+              <video id="vid-c3" controls playsinline preload="metadata" poster="static/imgs/posters/c3_poster.png">
+                <source src="static/videos/c3_local_minimum_theory.mp4" type="video/mp4" />
+                <track kind="subtitles" srclang="en" label="English" src="static/subtitles/c3_local_minimum_theory.vtt" />
+              </video>
+            </div>
+            <div class="ts-bar">
+              <span class="ts-label">Segments:</span>
+              <button class="ts-pill" data-seek="vid-c3" data-time="0"><code>00:00</code>Title</button>
+              <button class="ts-pill" data-seek="vid-c3" data-time="26.6"><code>00:27</code>Shannon Entropy Law</button>
+              <button class="ts-pill" data-seek="vid-c3" data-time="110.7"><code>01:51</code>Teacher-Forced &amp; SimpleQA</button>
+              <button class="ts-pill" data-seek="vid-c3" data-time="146.0"><code>02:26</code>Pythia ~2% Saturation</button>
+              <button class="ts-pill" data-seek="vid-c3" data-time="202.9"><code>03:23</code>3D Tilted Parabolic Valley</button>
+              <button class="ts-pill" data-seek="vid-c3" data-time="248.2"><code>04:08</code>Taylor Proofs (Prop 1 &amp; 2)</button>
+              <button class="ts-pill" data-seek="vid-c3" data-time="345.5"><code>05:46</code>Qwen3-4B Finite Differences</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ==================== CHAPTER 4 ==================== -->
+    <details class="chapter-box" id="ch4" open>
+      <summary>
+        <div class="chap-sum-left">
+          <span class="chap-tag t-ok">Chapter 4</span>
+          <div class="chap-title-wrap">
+            <h3>Cross-Modal Pareto Frontiers, Qualitative Traces &amp; Synthesis</h3>
+            <p>2B–30B Dense &amp; MoE results across 28 Text, Vision–Language, and Audio benchmarks + side-by-side reasoning traces</p>
+          </div>
+        </div>
+        <div class="chap-sum-right">
+          <span><i class="fas fa-video"></i> Video C4 · 05:29</span>
+          <i class="fas fa-chevron-down chap-chevron"></i>
+        </div>
+      </summary>
+
+      <div class="chapter-body">
+        <h4 class="subsec">4.1 Cross-Modal Pareto Frontiers Across 28 Benchmarks</h4>
+        <p>
+          We evaluate $S^3$ ($\rho=0.8$) across five paired model families—<code>Qwen3-4B</code> (Dense), <code>Qwen3-30B-A3B</code> (MoE), <code>Qwen3-VL-2B</code>, <code>Qwen3-VL-4B</code>, and <code>Qwen3-Omni-30B-A3B</code> (MoE)—against <code>Instruct</code>, <code>Thinking</code>, <code>TIES-Merging</code>, and scalar model interpolation <code>MI-0.8</code>. Across all 28 evaluation settings, $S^3$ cuts generated tokens by <span class="hl-teal">27.4% on average</span> while improving mean accuracy by <span class="hl">+1.0 percentage point</span>, and boosts strict 8K-token-budget accuracy on AIME25 nearly fourfold (<b>5.0% → 19.2%</b>). Switch modalities below to inspect the empirical Pareto frontiers:
+        </p>
+
+        <div class="cat-buttons" data-tab-group="pareto">
+          <button class="cat-btn active" data-tab="llm"><i class="fas fa-square-root-alt"></i> Text &amp; Math LLMs (4B &amp; 30B MoE)</button>
+          <button class="cat-btn" data-tab="vl"><i class="fas fa-eye"></i> Vision–Language Models (2B &amp; 4B)</button>
+          <button class="cat-btn" data-tab="omni"><i class="fas fa-headphones"></i> Omni Audio–Text MoE (30B-A3B)</button>
+        </div>
+
+        <div class="cat-panel active" data-panel="llm" data-panel-group="pareto">
+          <div class="fig-card" style="margin-top:0.5rem;">
+            <div class="fig-canvas" data-zoom>
+              <img src="static/imgs/paper_figures/pareto_llm_grid.png" alt="LLM Pareto Frontiers" />
+            </div>
+            <div class="fig-cap">
+              <b>Figure A.4 (LLM Pareto Grid).</b> Accuracy–token trade-offs across 8 mathematical reasoning benchmarks (AIME24/25/26, HMMT25, CMIMC25, OlympiadBench, AMC23, MATH-500) on <code>Qwen3-4B</code> (circles) and <code>Qwen3-30B-A3B</code> (squares). Upper-left indicates higher accuracy with fewer tokens.
+            </div>
+          </div>
+        </div>
+
+        <div class="cat-panel" data-panel="vl" data-panel-group="pareto">
+          <div class="fig-card" style="margin-top:0.5rem;">
+            <div class="fig-canvas" data-zoom>
+              <img src="static/imgs/paper_figures/pareto_vl_grid.png" alt="Vision-Language Pareto Frontiers" />
+            </div>
+            <div class="fig-cap">
+              <b>Figure A.5 (Vision–Language Pareto Grid).</b> Accuracy–token trade-offs across GSM8K, MMLU, MMMU, and MathVista-testmini on <code>Qwen3-VL-2B</code> and <code>Qwen3-VL-4B</code> (e.g., <b>82.50%</b> on MMMU with <b>−20.5%</b> tokens; <b>78.05%</b> on MathVista with <b>−31.9%</b> tokens).
+            </div>
+          </div>
+        </div>
+
+        <div class="cat-panel" data-panel="omni" data-panel-group="pareto">
+          <div class="fig-card" style="margin-top:0.5rem;">
+            <div class="fig-canvas" data-zoom>
+              <img src="static/imgs/paper_figures/pareto_omni_grid.png" alt="Omni Audio Pareto Frontiers" />
+            </div>
+            <div class="fig-cap">
+              <b>Figure A.6 (Omni Audio &amp; Text Pareto Grid).</b> Accuracy–token trade-offs across GSM8K, MMLU (<b>−47.8%</b> tokens), MMAR audio reasoning (<b>+1.40%</b> acc, <b>−24.6%</b> tokens), and MMSU speech understanding on <code>Qwen3-Omni-30B-A3B</code>.
+            </div>
+          </div>
+        </div>
+
+        <h4 class="subsec">4.2 Representative Cross-Modal Results (Paper Table 1)</h4>
+        <div class="table-wrap">
+          <table class="results">
+            <thead>
+              <tr>
+                <th>Backbone Family &amp; Method</th>
+                <th class="num">Bench 1 (Acc / Tok)</th>
+                <th class="num">Bench 2 (Acc / Tok)</th>
+                <th class="num">Bench 3 (Acc / Tok)</th>
+                <th class="num">Bench 4 (Acc / Tok)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="5" style="background:#191b27; font-weight:700; color:var(--brand);">Text Reasoning — Qwen3-4B (AIME25 · HMMT25 · CMIMC25 · OlympiadBench)</td>
+              </tr>
+              <tr>
+                <td>Qwen3-4B-Instruct ($W_0$)</td>
+                <td class="num">45.8% / 6,785</td><td class="num">35.0% / 8,621</td><td class="num">32.5% / 8,461</td><td class="num">77.3% / 4,468</td>
+              </tr>
+              <tr>
+                <td>Qwen3-4B-Thinking ($W_t$)</td>
+                <td class="num">71.7% / 20,704</td><td class="num">46.7% / 24,636</td><td class="num">58.1% / 24,415</td><td class="num">83.8% / 14,086</td>
+              </tr>
+              <tr class="ours-row">
+                <td><b style="color:var(--teal);">Qwen3-4B-S³-0.8 (Ours)</b></td>
+                <td class="num best">73.3% / 15,004 <span class="gain">(−27.5%)</span></td>
+                <td class="num best">55.0% / 16,496 <span class="gain">(+8.3%, −33.0%)</span></td>
+                <td class="num">55.0% / <b>21,266</b> <span class="gain">(−12.9%)</span></td>
+                <td class="num">83.8% / <b>9,745</b> <span class="gain">(−30.8%)</span></td>
+              </tr>
+              <tr>
+                <td colspan="5" style="background:#191b27; font-weight:700; color:var(--brand);">Vision–Language — Qwen3-VL-4B (GSM8K · MMLU · MMMU · MathVista)</td>
+              </tr>
+              <tr>
+                <td>Qwen3-VL-4B-Thinking ($W_t$)</td>
+                <td class="num">96.00% / 1,403</td><td class="num">90.02% / 1,824</td><td class="num">80.00% / 5,153</td><td class="num">76.02% / 2,844</td>
+              </tr>
+              <tr class="ours-row">
+                <td><b style="color:var(--teal);">Qwen3-VL-4B-S³-0.8 (Ours)</b></td>
+                <td class="num">96.00% / <b>1,140</b> <span class="gain">(−18.8%)</span></td>
+                <td class="num">88.49% / <b>1,167</b> <span class="gain">(−36.0%)</span></td>
+                <td class="num best">82.50% / 4,095 <span class="gain">(+2.5%, −20.5%)</span></td>
+                <td class="num best">78.05% / 1,936 <span class="gain">(+2.0%, −31.9%)</span></td>
+              </tr>
+              <tr>
+                <td colspan="5" style="background:#191b27; font-weight:700; color:var(--brand);">Audio &amp; Omni MoE — Qwen3-Omni-30B-A3B (GSM8K · MMLU · MMAR · MMSU)</td>
+              </tr>
+              <tr>
+                <td>Qwen3-Omni-30B-A3B-Thinking ($W_t$)</td>
+                <td class="num">97.60% / 936</td><td class="num">92.80% / 1,166</td><td class="num">63.30% / 982</td><td class="num">70.33% / 622</td>
+              </tr>
+              <tr class="ours-row">
+                <td><b style="color:var(--teal);">Qwen3-Omni-30B-A3B-S³-0.8 (Ours)</b></td>
+                <td class="num">96.88% / <b>754</b> <span class="gain">(−19.4%)</span></td>
+                <td class="num">91.89% / <b>608</b> <span class="gain">(−47.8%)</span></td>
+                <td class="num best">64.70% / 740 <span class="gain">(+1.4%, −24.6%)</span></td>
+                <td class="num">68.18% / <b>526</b> <span class="gain">(−15.4%)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4 class="subsec">4.3 Qualitative Reasoning Traces: Eliminating Self-Doubt Loops</h4>
+        <p>
+          Inspecting model rollouts across text, vision, and audio reveals <i>how</i> lower attention entropy translates into concise reasoning: full <code>Thinking</code> and <code>MI-0.8</code> repeatedly second-guess visual/acoustic cues they have already perceived (<i>“Wait, maybe the user made a mistake…”</i>), whereas <code>S³</code> attends directly to the decisive premise, executes the deduction once, and terminates cleanly:
+        </p>
+
+        <div class="case-grid">
+          <div class="case-card">
+            <div class="case-top">
+              <img src="static/imgs/case_study/mathvista_370.jpg" alt="MathVista Food Web" />
+              <div class="case-meta">
+                <h5>MathVista: Food Web Causal Edge (<span style="color:var(--teal);">−87.1% tokens</span>)</h5>
+                <p>If ferns decrease, what happens to the supply of salmon? Ground Truth: <b>(A) decrease</b>.</p>
+              </div>
+            </div>
+            <div class="trace-cmp">
+              <div class="trace-box trace-bad">
+                <span class="trace-hdr">Thinking · 5,741 tok (Wrong: C ✗)</span>
+                “Wait, maybe the user made a mistake in the diagram… there's no direct connection between Ferns and Salmon…”
+              </div>
+              <div class="trace-box trace-good">
+                <span class="trace-hdr">S³-0.8 · 280 tok (Correct: A ✓)</span>
+                “In the diagram, there's a line from ferns to salmon. If ferns decrease, less food is available, so salmon decrease.”
+              </div>
+            </div>
+          </div>
+
+          <div class="case-card">
+            <div class="case-top">
+              <img src="static/imgs/case_study/mathvista_272.jpg" alt="MathVista Analogue Clock" />
+              <div class="case-meta">
+                <h5>MathVista: Analogue Clock Reading (<span style="color:var(--teal);">−81.5% tokens</span>)</h5>
+                <p>What time does the clock show? Ground Truth: <b>(C) 4:30</b>.</p>
+              </div>
+            </div>
+            <div class="trace-cmp">
+              <div class="trace-box trace-bad">
+                <span class="trace-hdr">Thinking · 8,073 tok (Wrong: D ✗)</span>
+                “Wait, this is really hard… The hour hand is pointing to 5. Or wait, no…” (re-opens hour hand 12+ times)
+              </div>
+              <div class="trace-box trace-good">
+                <span class="trace-hdr">S³-0.8 · 394 tok (Correct: C ✓)</span>
+                “Looking at the image, the hour hand is pointing just past the 4, and the minute hand is pointing at the 6 → 4:30.”
+              </div>
+            </div>
+          </div>
+
+          <div class="case-card">
+            <div class="case-top">
+              <img src="static/imgs/case_study/mmmu_test_Accounting_34.png" alt="MMMU Trial Balance" />
+              <div class="case-meta">
+                <h5>MMMU Accounting: Trial Balance (<span style="color:var(--teal);">−75.6% tokens</span>)</h5>
+                <p>Find the missing Expenses entry for Company D. Ground Truth: <b>(C) $1,081,584</b>.</p>
+              </div>
+            </div>
+            <div class="trace-cmp">
+              <div class="trace-box trace-bad">
+                <span class="trace-hdr">Thinking · 10,382 tok (Wrong: D ✗)</span>
+                Tests all 4 options backwards for Revenues (already printed!), loses track of which cell is blank, guesses largest number.
+              </div>
+              <div class="trace-box trace-good">
+                <span class="trace-hdr">S³-0.8 · 1,463 tok (Correct: C ✓)</span>
+                Identifies Expenses as blank on line 1, substitutes $1{,}023{,}309 + 58{,}275 = 1{,}081{,}584$ once, selects (C).
+              </div>
+            </div>
+          </div>
+
+          <div class="case-card">
+            <div class="case-top">
+              <img src="static/imgs/case_study/mmmu_test_Accounting_5.png" alt="MMMU Loanable Funds" />
+              <div class="case-meta">
+                <h5>MMMU Economics: Loanable Funds (<span style="color:var(--teal);">−95.5% tokens</span>)</h5>
+                <p>Three macro shocks on real interest rates. Ground Truth: <b>(C) decrease; decrease; decrease</b>.</p>
+              </div>
+            </div>
+            <div class="trace-cmp">
+              <div class="trace-box trace-bad">
+                <span class="trace-hdr">MI-0.8 · 1,023 tok / Thinking · 7,620 tok</span>
+                MI-0.8 flips equilibrium direction after shifting demand left; TIES shifts demand instead of supply on household saving.
+              </div>
+              <div class="trace-box trace-good">
+                <span class="trace-hdr">S³-0.8 · 341 tok (Correct: C ✓)</span>
+                Shifts one curve per shock—investment demand left, saving supply right, Fed money supply right—all three lower $r$.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chap-video-divider">
+          <div class="video-shell">
+            <div class="video-topbar">
+              <div class="video-topbar-left">
+                <span class="vid-badge">Chapter 4 Video · 05:29</span>
+                <span>Detailed Walkthrough: Reasoning Traces, 28-Benchmark Pareto &amp; Synthesis</span>
+              </div>
+              <div class="video-topbar-right">
+                <a href="static/subtitles/c4_traces_and_synthesis.srt" download><i class="fas fa-closed-captioning"></i> .srt</a>
+              </div>
+            </div>
+            <div class="video-stage" data-video-slot="c4">
+              <video id="vid-c4" controls playsinline preload="metadata" poster="static/imgs/posters/c4_poster.png">
+                <source src="static/videos/c4_traces_and_synthesis.mp4" type="video/mp4" />
+                <track kind="subtitles" srclang="en" label="English" src="static/subtitles/c4_traces_and_synthesis.vtt" />
+              </video>
+            </div>
+            <div class="ts-bar">
+              <span class="ts-label">Segments:</span>
+              <button class="ts-pill" data-seek="vid-c4" data-time="0"><code>00:00</code>Title</button>
+              <button class="ts-pill" data-seek="vid-c4" data-time="27.3"><code>00:27</code>Math, VL &amp; Audio Traces</button>
+              <button class="ts-pill" data-seek="vid-c4" data-time="95.2"><code>01:35</code>HMMT25 Pareto Frontier</button>
+              <button class="ts-pill" data-seek="vid-c4" data-time="145.2"><code>02:25</code>2B–30B Cross-Modal Gains</button>
+              <button class="ts-pill" data-seek="vid-c4" data-time="185.5"><code>03:06</code>ρ Sweep &amp; 8K Token Budget</button>
+              <button class="ts-pill" data-seek="vid-c4" data-time="276.7"><code>04:37</code>Unified Geometric Takeaway</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<!-- =============== BIBTEX =============== -->
+<section class="section hero is-light" id="BibTeX" style="padding-top: 2.5rem; padding-bottom: 2.8rem;">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-11">
+        <h2 class="title is-4" style="margin-bottom: 0.85rem;">Citation</h2>
+        <div class="bib-wrap">
+          <button class="copy-btn" id="copy-bib-btn" type="button">
+            <i class="far fa-copy"></i> Copy BibTeX
+          </button>
+          <pre><code id="bib-code">@article{ma2026s3,
+  title   = {{S$^3$}: Spectral Null-Space Swap Makes Reasoning Models Efficient},
+  author  = {Ma, Hongbo and Cao, Sansheng and Fan, Jiajun and Yang, Bangji and Liu, Ge},
+  journal = {arXiv preprint arXiv:2609.37976},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2609.37976}
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============== FOOTER =============== -->
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-9 has-text-centered">
+        <p>
+          <b>S³: Spectral Null-Space Swap Makes Reasoning Models Efficient</b> · Companion Project Page (<a href="https://arxiv.org/abs/2609.37976" target="_blank" rel="noopener">arXiv:2609.37976</a>).<br />
+          Page design inspired by <a href="https://github.com/ESI-Bench/ESI-Bench.github.io" target="_blank" rel="noopener">ESI-Bench</a> &amp; Nerfies; explainer animations rendered with Manim Community.
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Fullscreen Figure Zoom Lightbox -->
+<div class="lightbox" id="lightbox">
+  <img id="lightbox-img" src="" alt="Zoomed paper figure" />
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+<script>
+  /**
+   * Optional YouTube Embed Override:
+   * All 5 videos play natively via HTML5 <video> from static/videos/*.mp4 (works offline & on GitHub Pages,
+   * with each file <= 20 MB well below GitHub's 100 MB limit). If you ever upload them to YouTube and prefer
+   * iframe embeds, paste the 11-character YouTube video IDs below.
+   */
+  const YOUTUBE_IDS = {
+    concise: "", // e.g. "dQw4w9WgXcQ"
+    c1: "",
+    c2: "",
+    c3: "",
+    c4: ""
+  };
+
+  Object.entries(YOUTUBE_IDS).forEach(([slot, ytId]) => {
+    if (!ytId) return;
+    const container = document.querySelector(`[data-video-slot="${slot}"]`);
+    if (!container) return;
+    container.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  });
+
+  // Timestamp Seek Pills for Concise & Chapter 1–4 Videos
+  document.querySelectorAll('.ts-pill[data-seek]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const vid = document.getElementById(btn.dataset.seek);
+      const t = parseFloat(btn.dataset.time || '0');
+      if (vid && vid.tagName === 'VIDEO') {
+        // Pause any other playing video first
+        document.querySelectorAll('video').forEach(v => { if (v !== vid) v.pause(); });
+        vid.currentTime = t;
+        vid.play();
+        vid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  });
+
+  // Pause other videos automatically when one starts playing
+  document.querySelectorAll('video').forEach((v) => {
+    v.addEventListener('play', () => {
+      document.querySelectorAll('video').forEach((other) => {
+        if (other !== v && !other.paused) other.pause();
+      });
+    });
+  });
+
+  // Pareto Modality Tabs (Chapter 4)
+  document.querySelectorAll('[data-tab-group="pareto"] .cat-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll('[data-tab-group="pareto"] .cat-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('[data-panel-group="pareto"]').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelector(`[data-panel-group="pareto"][data-panel="${target}"]`)?.classList.add('active');
+    });
+  });
+
+  // Expand / Collapse All Chapters button
+  const toggleAllBtn = document.getElementById('toggle-all-chapters');
+  const chapterBoxes = [...document.querySelectorAll('details.chapter-box')];
+  const syncToggleLabel = () => {
+    const anyOpen = chapterBoxes.some(d => d.open);
+    toggleAllBtn.innerHTML = anyOpen
+      ? '<i class="fas fa-compress-alt"></i><span>Collapse All Chapters</span>'
+      : '<i class="fas fa-expand-alt"></i><span>Expand All Chapters</span>';
+  };
+  toggleAllBtn?.addEventListener('click', () => {
+    const shouldOpen = !chapterBoxes.some(d => d.open);
+    chapterBoxes.forEach(d => { d.open = shouldOpen; });
+    syncToggleLabel();
+  });
+  chapterBoxes.forEach(d => d.addEventListener('toggle', syncToggleLabel));
+
+  // Auto-open target chapter when clicking nav/jump links
+  document.querySelectorAll('a[href^="#ch"]').forEach((a) => {
+    a.addEventListener('click', () => {
+      const id = a.getAttribute('href').slice(1);
+      const det = document.getElementById(id);
+      if (det && det.tagName === 'DETAILS') det.open = true;
+    });
+  });
+
+  // Lightbox Zoom for Paper Figures
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  document.querySelectorAll('[data-zoom] img').forEach((img) => {
+    img.addEventListener('click', () => {
+      lightboxImg.src = img.src;
+      lightbox.classList.add('open');
+    });
+  });
+  lightbox?.addEventListener('click', () => lightbox.classList.remove('open'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') lightbox?.classList.remove('open');
+  });
+
+  // Copy BibTeX button
+  document.getElementById('copy-bib-btn')?.addEventListener('click', function () {
+    const code = document.getElementById('bib-code')?.innerText || '';
+    navigator.clipboard.writeText(code).then(() => {
+      const orig = this.innerHTML;
+      this.innerHTML = '<i class="fas fa-check"></i> Copied!';
+      setTimeout(() => { this.innerHTML = orig; }, 1800);
+    });
+  });
+</script>
+</body>
+</html>

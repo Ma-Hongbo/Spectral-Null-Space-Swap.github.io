@@ -1,0 +1,253 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.302
+S³: Spectral Null-Space Swap Makes Reasoning
+
+2
+00:00:03.302 --> 00:00:06.679
+Models Efficient — Hongbo Ma*, Sansheng Cao*,
+
+3
+00:00:06.679 --> 00:00:10.432
+Jiajun Fan, Bangji Yang, Ge Liu (arXiv:2609.37976)
+
+4
+00:00:11.333 --> 00:00:18.329
+CoT post-training lifts Qwen3-4B on AIME25 (45.8%
+
+5
+00:00:18.329 --> 00:00:23.897
+→ 71.7%), yet triples tokens to 20,704.
+
+6
+00:00:23.897 --> 00:00:30.750
+Using W₀ = U Σ V^T, split ΔW = W_t − W₀ into ΔW∥
+
+7
+00:00:30.750 --> 00:00:35.747
+(in-subspace) and ΔW⊥ (complement).
+
+8
+00:00:35.747 --> 00:00:40.030
+Inside top-80% subspace S_0.8,
+
+9
+00:00:40.030 --> 00:00:46.883
+ΔW∥ holds 25.7% of weight energy yet drives just
+
+10
+00:00:46.883 --> 00:00:53.308
+9.3% of function, while the complement drives
+
+11
+00:00:53.308 --> 00:00:54.165
+91.8%!
+
+12
+00:00:55.067 --> 00:01:01.431
+Method — Spectral Null-Space Swap (S³):
+
+13
+00:01:01.431 --> 00:01:06.653
+From top-k singular vectors U_k,
+
+14
+00:01:06.653 --> 00:01:14.323
+V_k (k = ⌈ρ min(m,n)⌉), define P_{S_ρ}(X) = U_k
+
+15
+00:01:14.323 --> 00:01:17.587
+(U_k^T X V_k) V_k^T.
+
+16
+00:01:17.587 --> 00:01:24.768
+In singular coordinates, matrices form a 2×2
+
+17
+00:01:24.768 --> 00:01:32.438
+block grid: S³ keeps the top-left k×k core 100%
+
+18
+00:01:32.438 --> 00:01:40.434
+from W₀, and imports the L-shaped complement from
+
+19
+00:01:40.434 --> 00:01:41.087
+W_t!
+
+20
+00:01:41.087 --> 00:01:48.757
+Built in 106.5s on 1× H100 GPU (zero training).
+
+21
+00:01:49.667 --> 00:01:54.863
+At ρ = 1 (zero hyperparameters),
+
+22
+00:01:54.863 --> 00:01:59.735
+on rectangular m × n matrices,
+
+23
+00:01:59.735 --> 00:02:05.905
+I − P_S isolates the exact null space!
+
+24
+00:02:05.905 --> 00:02:13.537
+For v ∈ null(W₀), W₀ v = 0 while (W₀ + ΔW⊥) v =
+
+25
+00:02:13.537 --> 00:02:20.357
+W_t v — with zero interference on row(W₀).
+
+26
+00:02:20.357 --> 00:02:24.417
+Across 5 math benchmarks,
+
+27
+00:02:24.417 --> 00:02:30.588
+Sub (58.6%) barely beats Base (54.1%),
+
+28
+00:02:30.588 --> 00:02:37.733
+while Null (70.2%) matches Full (70.3%) with
+
+29
+00:02:37.733 --> 00:02:40.818
+25.6% fewer tokens!
+
+30
+00:02:41.733 --> 00:02:46.833
+Mechanistic Discovery (Layers 32–35):
+
+31
+00:02:46.833 --> 00:02:52.896
+Across all 7 datasets, every individual AIME
+
+32
+00:02:52.896 --> 00:02:58.823
+problem, and teacher-forced identical text,
+
+33
+00:02:58.823 --> 00:03:05.438
+attention entropy obeys H_Null < H_Base < H_Sub!
+
+34
+00:03:05.438 --> 00:03:08.194
+Null sharpens focus;
+
+35
+00:03:08.194 --> 00:03:10.399
+ΔW∥ scatters it.
+
+36
+00:03:10.399 --> 00:03:15.498
+Clue: during Pythia-1.4B pretraining,
+
+37
+00:03:15.498 --> 00:03:22.251
+attention entropy drops in the first ~2% of steps
+
+38
+00:03:22.251 --> 00:03:24.181
+and saturates.
+
+39
+00:03:25.100 --> 00:03:30.489
+Local Minimum Hypothesis (Assumption 1):
+
+40
+00:03:30.489 --> 00:03:36.686
+Pretraining settles W_{Q,0} at a local minimum
+
+41
+00:03:36.686 --> 00:03:41.805
+inside active V (G∥ = 0, φ″_∥(0) ≥ 0),
+
+42
+00:03:41.805 --> 00:03:46.521
+while null space V^⊥ stays tilted —
+
+43
+00:03:46.521 --> 00:03:50.023
+a tilted parabolic valley!
+
+44
+00:03:50.023 --> 00:03:55.412
+Proposition 1 (1st order): Since G∥ = 0,
+
+45
+00:03:55.412 --> 00:03:59.589
+ΔH = <ΔW⊥, G⊥> + O(‖ΔW‖²) < 0 —
+
+46
+00:03:59.589 --> 00:04:02.283
+Null rolls downhill!
+
+47
+00:04:02.283 --> 00:04:06.998
+Proposition 2 (2nd order): Along V,
+
+48
+00:04:06.998 --> 00:04:12.252
+ΔH = ½ φ″_∥(0) ≥ 0 — Sub climbs uphill!
+
+49
+00:04:12.252 --> 00:04:16.294
+Hence H_Null < H_Base < H_Sub.
+
+50
+00:04:17.200 --> 00:04:25.930
+Direct Finite-Difference Verification on Qwen3-4B
+
+51
+00:04:25.930 --> 00:04:34.125
+(ε ∈ [−1, 1]): • Along ΔW∥: U-shaped parabola!
+
+52
+00:04:34.125 --> 00:04:42.854
+Slope a = +0.0034 ≈ 0, curvature c = +0.0376 > 0,
+
+53
+00:04:42.854 --> 00:04:46.774
+vertex ε* = −0.09 ≈ 0!
+
+54
+00:04:46.774 --> 00:04:54.791
+• Along ΔW⊥: <ΔW⊥, G⊥> < 0 on all 7 datasets;
+
+55
+00:04:54.791 --> 00:05:02.095
+steep descent a = −0.0314 (~10× steeper),
+
+56
+00:05:02.095 --> 00:05:04.767
+ε* = +1.52 > 1!
+
+57
+00:05:05.667 --> 00:05:10.965
+Across 28 math, vision-language & audio
+
+58
+00:05:10.965 --> 00:05:15.312
+benchmarks (2B–30B Dense & MoE),
+
+59
+00:05:15.312 --> 00:05:21.969
+S³ (ρ = 0.8) cuts tokens by 27.4% with +1.0% mean
+
+60
+00:05:21.969 --> 00:05:27.267
+accuracy, lower SimpleQA hallucination,
+
+61
+00:05:27.267 --> 00:05:31.886
+and ~4× higher 8K-budget accuracy.
+
+62
+00:05:31.886 --> 00:05:36.912
+Keep the anchor at its valley floor —
+
+63
+00:05:36.912 --> 00:05:42.482
+and import reasoning from the null space!

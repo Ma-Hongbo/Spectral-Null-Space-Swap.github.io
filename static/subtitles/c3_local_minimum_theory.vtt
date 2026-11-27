@@ -1,0 +1,333 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.476
+Chapter 3: The theoretical heart of our story.
+
+2
+00:00:04.476 --> 00:00:09.049
+Why does stripping away ΔW∥ make reasoning ~27%
+
+3
+00:00:09.049 --> 00:00:12.649
+more concise without losing accuracy?
+
+4
+00:00:12.649 --> 00:00:16.055
+Inside the late Transformer layers,
+
+5
+00:00:16.055 --> 00:00:20.531
+we uncover a universal attention-entropy law —
+
+6
+00:00:20.531 --> 00:00:24.423
+and explain it through the Local Minimum
+
+7
+00:00:24.423 --> 00:00:25.493
+Hypothesis.
+
+8
+00:00:26.567 --> 00:00:33.119
+At query position t, attention probabilities
+
+9
+00:00:33.119 --> 00:00:40.416
+p_t(j) have Shannon entropy H_t = −∑_j p_t(j) log
+
+10
+00:00:40.416 --> 00:00:41.458
+p_t(j).
+
+11
+00:00:41.458 --> 00:00:43.990
+Sharp focus (e.g.
+
+12
+00:00:43.990 --> 00:00:51.287
+74% on the key premise) yields low entropy (0.848
+
+13
+00:00:51.287 --> 00:00:52.180
+nats).
+
+14
+00:00:52.180 --> 00:00:58.435
+Scattered, undecided attention yields high
+
+15
+00:00:58.435 --> 00:01:04.690
+entropy (1.382 nats) — imposing extraneous
+
+16
+00:01:04.690 --> 00:01:06.923
+cognitive load.
+
+17
+00:01:08.000 --> 00:01:14.339
+Across all 7 math benchmarks in layers 32–35
+
+18
+00:01:14.339 --> 00:01:20.822
+(Qwen3-4B), one strict ordering holds without
+
+19
+00:01:20.822 --> 00:01:27.162
+exception: H_Null (0.861) < H_Base (0.873) <
+
+20
+00:01:27.162 --> 00:01:32.348
+H_Full (0.878) < H_Sub (0.886) nats!
+
+21
+00:01:32.348 --> 00:01:38.687
+It holds for EVERY individual AIME problem —
+
+22
+00:01:38.687 --> 00:01:45.459
+and even under teacher-forcing on identical CoT
+
+23
+00:01:45.459 --> 00:01:49.637
+text (1.292 < 1.319 < 1.345)!
+
+24
+00:01:50.700 --> 00:01:56.149
+Why do two orthogonal pieces of the SAME RL
+
+25
+00:01:56.149 --> 00:02:01.597
+update push entropy in opposite directions?
+
+26
+00:02:01.597 --> 00:02:07.680
+Clue from Pythia-1.4B pretraining checkpoints on
+
+27
+00:02:07.680 --> 00:02:13.508
+fixed CoT traces: the entire drop in attention
+
+28
+00:02:13.508 --> 00:02:19.464
+entropy occurs within the first ~2% of training
+
+29
+00:02:19.464 --> 00:02:24.913
+steps, then saturates to near-stationarity!
+
+30
+00:02:25.967 --> 00:02:34.789
+Assumption 1 (Local Optimality in Active Subspace
+
+31
+00:02:34.789 --> 00:02:43.612
+V = row(W_{Q,0})): Pretraining settles W_{Q,0} at
+
+32
+00:02:43.612 --> 00:02:48.114
+a local minimum WITHIN V:
+
+33
+00:02:48.114 --> 00:02:54.776
+∇_V H(W_{Q,0}) = 0  and  φ″_∥(0) ≥ 0.
+
+34
+00:02:54.776 --> 00:03:03.418
+Meanwhile, the orthogonal null space V^⊥ remains
+
+35
+00:03:03.418 --> 00:03:10.981
+unconstrained — forming a tilted parabolic
+
+36
+00:03:10.981 --> 00:03:16.742
+trough: a U-shaped bowl along V,
+
+37
+00:03:16.742 --> 00:03:21.784
+but a sloped ramp along V^⊥!
+
+38
+00:03:22.867 --> 00:03:29.775
+Proposition 1 (First-Order Null-Space Effect):
+
+39
+00:03:29.775 --> 00:03:36.533
+Decompose gradient G = ∇H(W_{Q,0}) = G∥ + G⊥.
+
+40
+00:03:36.533 --> 00:03:42.841
+By Frobenius orthogonality, <G, ΔW> = <G∥,
+
+41
+00:03:42.841 --> 00:03:45.394
+ΔW∥> + <G⊥, ΔW⊥>.
+
+42
+00:03:45.394 --> 00:03:49.599
+Under Assumption 1, G∥ = 0 —
+
+43
+00:03:49.599 --> 00:03:55.156
+so the active-subspace term vanishes!
+
+44
+00:03:55.156 --> 00:04:00.562
+H(W_{Q,0} + ΔW) − H(W_{Q,0}) = <ΔW⊥,
+
+45
+00:04:00.562 --> 00:04:02.815
+G⊥> + O(|ΔW|²).
+
+46
+00:04:02.815 --> 00:04:07.170
+Only ΔW⊥ acts at first order!
+
+47
+00:04:08.233 --> 00:04:15.012
+Proposition 2 (Subspace Perturbations Increase
+
+48
+00:04:15.012 --> 00:04:21.349
+Entropy): Since slope φ′_∥(0) = 0 inside V,
+
+49
+00:04:21.349 --> 00:04:25.770
+2nd-order curvature dominates:
+
+50
+00:04:25.770 --> 00:04:32.106
+H(W_{Q,0} + ΔW∥) − H(W_{Q,0}) = ½ φ″_∥(0) +
+
+51
+00:04:32.106 --> 00:04:34.169
+O(|ΔW∥|³) ≥ 0.
+
+52
+00:04:34.169 --> 00:04:41.243
+At the bottom of a bowl, ANY small step inside V
+
+53
+00:04:41.243 --> 00:04:43.306
+climbs uphill!
+
+54
+00:04:43.306 --> 00:04:47.727
+(10s scale check: in Qwen3-4B,
+
+55
+00:04:47.727 --> 00:04:53.474
+|ΔW| / |W_{Q,0}| ≈ 8% — squarely in the
+
+56
+00:04:53.474 --> 00:04:56.569
+perturbative regime!)
+
+57
+00:04:57.633 --> 00:05:02.200
+Corollary 1 (Entropy Ordering):
+
+58
+00:05:02.200 --> 00:05:09.123
+RL post-training aligns ΔW⊥ against the entropy
+
+59
+00:05:09.123 --> 00:05:16.341
+gradient: <ΔW⊥, G⊥> < 0 (verified negative across
+
+60
+00:05:16.341 --> 00:05:19.139
+all 7 benchmarks!).
+
+61
+00:05:19.139 --> 00:05:26.357
+• Null slides downhill at 1st order (ΔH < 0)    •
+
+62
+00:05:26.357 --> 00:05:33.133
+Sub climbs uphill at 2nd order (ΔH ≥ 0) • Full
+
+63
+00:05:33.133 --> 00:05:39.909
+adds BOTH — paying the subspace curvature tax!
+
+64
+00:05:39.909 --> 00:05:44.475
+Hence: H_Null < H_Base < H_Sub.
+
+65
+00:05:45.533 --> 00:05:50.526
+Direct test on Qwen3-4B!
+
+66
+00:05:50.526 --> 00:05:56.558
+Sweep ε ∈ {−1, −0.5, 0, +0.5,
+
+67
+00:05:56.558 --> 00:06:04.670
++1} in H(W₀ + ε v) using central finite
+
+68
+00:06:04.670 --> 00:06:13.823
+differences: • Along ΔW∥: U-shaped parabola!
+
+69
+00:06:13.823 --> 00:06:24.016
+Slope a = +0.0034 ≈ 0, curvature c = +0.0376 > 0,
+
+70
+00:06:24.016 --> 00:06:30.048
+vertex ε* = −a/c = −0.09 ≈ 0!
+
+71
+00:06:30.048 --> 00:06:35.664
+• Along ΔW⊥: steep descent!
+
+72
+00:06:35.664 --> 00:06:43.361
+Slope a = −0.0314 < 0 (~10× steeper),
+
+73
+00:06:43.361 --> 00:06:51.889
+ε* = +1.52 > 1 — outside the local basin!
+
+74
+00:06:52.967 --> 00:06:56.482
+The complete theoretical picture:
+
+75
+00:06:56.482 --> 00:07:01.063
+Pretraining relaxes W₀ to the bottom of its
+
+76
+00:07:01.063 --> 00:07:03.513
+active subspace valley.
+
+77
+00:07:03.513 --> 00:07:08.414
+RL discovers entropy-reducing circuits in V^⊥,
+
+78
+00:07:08.414 --> 00:07:13.527
+while jostling weights up the curved walls of V.
+
+79
+00:07:13.527 --> 00:07:16.936
+S³ keeps W₀ at its local minimum
+
+80
+00:07:16.936 --> 00:07:20.985
+and takes ONLY the null-space descent!
+
+81
+00:07:20.985 --> 00:07:25.246
+Next in Chapter 4: how sharper attention
+
+82
+00:07:25.246 --> 00:07:28.655
+transforms real reasoning traces
+
+83
+00:07:28.655 --> 00:07:31.531
+and reduces hallucinations.
